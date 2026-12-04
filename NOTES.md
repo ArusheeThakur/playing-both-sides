@@ -144,3 +144,50 @@ The static build is tagged `static-v1` (pushed) for rollback. SPEC section 6 was
 - 4x CPU throttle, 390x844 at DPR 3: about 60 fps through swipes and entrances, 0 to 1 frames over 34 ms out of about 1750, in two runs.
 - Record mode at 1080x1920: slide changes every 5 s, 12 slides, no chrome, clean last frame.
 - Mid-animation frames reviewed: 02 count-up and stamp, 03 tally fill, 12 sequence, 10 reveal.
+
+## Stage 2, pass 2: artwork, share preview and QA
+The motion build is tagged `motion-v1` (pushed) for rollback. SPEC was updated first (sections 2, 5, 6, 8, 9 and new 9a).
+
+### Decisions
+- Palette stays Electric Pop (lime, pink, black, cream), and the archetype names stay as they are (ChatGPT "The Chaotic Visionary", Claude "The Relentless Perfectionist"); the user chose both when asked. The brief's "Tropical Voltage" palette and its archetype names are not used.
+- No hand-drawn art; everything is generated in code. The old SVG illustrations (`public/art/`, `src/engine/art.ts`), the global paper texture and the rough filters are gone. The safe zone is clean, with no texture or grain.
+- `src/engine/pigment.ts` draws each band from a seed:
+  - Shapes are discs, blobs, stripes, halftone dot screens and rings. Each slide has its own seed and shape vocabulary, so slides differ but read as one family.
+  - Shapes multiply inside the isolated band (lime × pink prints red-orange) and carry an ink-grain mask plus per-ink misregistration.
+  - Lime and pink are never printed on their own background. Black and cream are small accents.
+  - The first two shapes on black and cream backgrounds are a lime × pink overprint pair.
+  - On round slides the winner's ink is weighted ×1.8 and sized ×1.22. When the winner's ink matches the background, its shapes print as black halftone screens so the emphasis still shows.
+- Band art enters with the text (same ease, an x shift of 28 px). Idle drift is a GSAP yoyo on each shape's inner SVG: a few px and up to 2 degrees, 10 to 20 s loops, out of phase. It plays only on the active slide. Reduced motion means static bands.
+- No WebGL; DOM and SVG keep the bundle and battery cost low.
+- Marks (`src/engine/marks.ts`) are SVG strings: a spark starburst for the Chaotic Visionary and two overprinting circles with a register ring for the Relentless Perfectionist. The fill is the AI's ink with a misregistered key outline. The same SVG is used on slide 11 and on the share card.
+- Share preview:
+  - Title "Playing Both Sides", description "Two AIs. One questionable human.".
+  - OG and Twitter tags use absolute URLs, built from `VITE_SITE_ORIGIN` (default `https://arusheethakur.github.io`) and the Vite base.
+  - The image is a 1200x630 riso PNG drawn by `src/engine/ogcard.ts`. It is not bundled; `npm run og` renders it on the dev server and also writes `favicon-32.png` and `apple-touch-icon.png`. There is also an SVG favicon.
+  - Re-run `npm run og` whenever the data changes.
+- The disclosure ("Unofficial. Numbers are illustrative.") is no longer shown anywhere: not on slide 01, the share card or the OG image. "Unofficial" was also dropped from the share card and OG kicker, which now read "2026 AI WRAPPED". The user asked for this. `meta.disclosure` stays in the data, and the CLAUDE.md rule was updated to match.
+- Slide 12 no longer shows the caption "More of you, not better.", also at the user's request.
+- Safe areas: `#app` sits inside `env(safe-area-inset-*)` (via `--sa-*` variables) and the stage fits that box. The page background follows the current slide, so the inset strips match.
+- Performance:
+  - The share card used to be drawn and PNG-encoded at boot, which cost about 0.8 s of main thread at 4x CPU.
+  - It is now drawn in idle time after the viewer first interacts, or on the first Save, and cached for the page load. It is never drawn in record mode.
+
+### Tested
+- 390x844 and 430x932 with touch emulation:
+  - Fast flick passes land on 12 and back on 01 with no stuck animation state.
+  - Zero announcements during the fast pass. Exactly six awards at normal pace, even after going there and back.
+  - No horizontal scroll.
+  - Drift runs only on the active slide.
+  - With 47/34 px simulated insets, nothing sits outside the safe area.
+  - Reduced motion: no drift.
+- Rules checker (type floor 16/12 px, AA contrast, word count, zone overlap) at 390x844, 430x932 and 1080x1920: only the known slide 10 word count flags. Screenshots of every slide were reviewed.
+- Record mode at 1080x1920: ready at 2.5 s, then slides change every 5 s from 01 to 12, ending at about 63 s. No chrome visible, no errors.
+- 4x CPU, DPR 3: 59.9 fps average, 1 frame over 34 ms out of 1749.
+- Lighthouse mobile on the production build (three runs): performance 91 to 92, accessibility 100, best practices 100, SEO 100. FCP 1.5 s, LCP 3.4 s (web fonts on simulated slow 4G), TBT 0 ms, CLS under 0.01.
+- OG tags checked validator-style on `dist/index.html`: nothing missing, all URLs absolute, no leftover placeholder.
+
+### Not fixed (known)
+- Slide 10 has 33 words in the safe zone, over the 25-word rule, because it is the user's exact copy.
+- The reel has 12 slides; the brief mentions 11.
+- LCP (about 3.4 s on Lighthouse's slow 4G) is bound by about 170 KB of Google Fonts (two Fraunces files). Italic is needed for the quotes, so it was not subset.
+- The OG image is a committed PNG; it does not update itself when `wrapped.json` changes.
