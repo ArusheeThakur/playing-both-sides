@@ -4,10 +4,12 @@ import { addRound, rounds, type Round, type Score } from '../data/score';
 import { registration } from './print';
 import { h } from './dom';
 import { Scoreboard } from './scoreboard';
-import { buildEntrance, D, killDrift, setDrift } from './motion';
+import { bandsExit, bandsIn, bandsOut, bandsWinner, buildEntrance, D, killDrift, setDrift } from './motion';
 
 export interface SlideCtx {
   data: Wrapped; H: number; num: number; total: number; record: boolean; id: string; bg: Bg;
+  /** Layout px of screen beyond the stage, above and below (safe-area strips); band art bleeds through it. */
+  bleed: { t: number; b: number };
   scoreBefore: Score; scoreAfter: Score; round?: Round; finalScore: Score; rounds: Round[];
 }
 export type Bg = 'lime' | 'pink' | 'black' | 'cream';
@@ -19,7 +21,7 @@ export interface SlideDef {
   build(ctx: SlideCtx): HTMLElement;
 }
 
-export interface ReelOpts { stage: HTMLElement; app: HTMLElement; slides: SlideDef[]; data: Wrapped; H: number; record: boolean; start: number }
+export interface ReelOpts { stage: HTMLElement; app: HTMLElement; slides: SlideDef[]; data: Wrapped; H: number; bleed: { t: number; b: number }; record: boolean; start: number }
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SWIPE_PX = 40;        // screen px to commit a swipe
@@ -68,7 +70,7 @@ export class Reel {
     this.els.forEach((e) => { killDrift(e); e.remove(); });
     this.els = o.slides.map((def, i) => {
       const ctx: SlideCtx = {
-        data: o.data, H: o.H, num: i + 1, total: o.slides.length, record: o.record, id: def.id, bg: def.bg,
+        data: o.data, H: o.H, bleed: o.bleed, num: i + 1, total: o.slides.length, record: o.record, id: def.id, bg: def.bg,
         scoreBefore: i ? this.scores[i - 1] : { chatgpt: 0, claude: 0 }, scoreAfter: this.scores[i],
         round: this.roundFor[i], finalScore: final, rounds: rs,
       };
@@ -89,7 +91,7 @@ export class Reel {
     if (this.started) this.goto(this.index);
   }
 
-  rebuild(H: number) { this.o.H = H; this.build(); }
+  rebuild(H: number, bleed = this.o.bleed) { this.o.H = H; this.o.bleed = bleed; this.build(); }
 
   /** Pre-entrance state for a never-visited slide (used when it peeks in during a swipe). */
   private prime(i: number) {
@@ -110,6 +112,7 @@ export class Reel {
   private award(i: number) {
     if (this.index !== i) return;
     this.scoreboard.set(this.scores[i], this.roundFor[i], true);
+    bandsWinner(this.els[i], true); // the winner's pigment grows a touch once the stamp has landed
   }
 
   goto(i: number) {
@@ -124,6 +127,8 @@ export class Reel {
       e.classList.toggle('is-active', k === this.index);
       e.classList.remove('is-peek');
       e.style.transform = ''; e.style.transition = '';
+      e.querySelectorAll<HTMLElement>('.band').forEach((b) => { b.style.transform = ''; b.style.transition = ''; });
+      if (k !== this.index) bandsOut(e); // inactive slides wait with their art off-screen
     });
     const el = this.els[this.index];
     const def = this.o.slides[this.index];
@@ -143,7 +148,10 @@ export class Reel {
       tl.play();
     } else {
       this.scoreboard.set(this.scores[this.index], this.roundFor[this.index], false);
+      bandsWinner(el, false); // revisit: the winner's pigment is already grown
     }
+    // Band art enters on every activation (unless a committed swipe already started it).
+    bandsIn(el);
     this.o.app.dataset.slide = def.id;
     this.o.stage.dataset.bg = def.bg;
     document.documentElement.dataset.bg = def.bg;
@@ -160,7 +168,7 @@ export class Reel {
   }
   next() { this.flushSettle(); if (this.index < this.o.slides.length - 1) this.goto(this.index + 1); }
   prev() { this.flushSettle(); if (this.index > 0) this.goto(this.index - 1); }
-  replay() { this.finishAll(); this.visited.clear(); this.els.forEach((e) => e.classList.remove('is-entered')); this.goto(0); }
+  replay() { this.finishAll(); this.visited.clear(); this.els.forEach((e) => { e.classList.remove('is-entered'); bandsWinner(e, false, false); }); this.goto(0); }
 
   /** Record mode only: advance on each slide's duration, hold the last frame. */
   private tick = (t: number) => {
@@ -178,13 +186,19 @@ export class Reel {
     if (record) return; // record mode: no taps, no swipes, no keys
     let drag: { id: number; x: number; y: number; dx: number; on: boolean; k: number; trail: { x: number; t: number }[] } | null = null;
     const neighbor = (dx: number) => this.els[this.index + (dx < 0 ? 1 : -1)] ?? null;
+    // Swipe parallax: the bands of the slide under the finger travel at 70% of the text's speed.
+    const parallax = (slide: HTMLElement, dx: number, transition: string) => {
+      if (reducedMotion()) return;
+      slide.querySelectorAll<HTMLElement>('.band').forEach((b) => { b.style.transition = transition; b.style.transform = dx ? `translateX(${(-0.3 * dx).toFixed(1)}px)` : ''; });
+    };
 
     const place = (dxScreen: number) => {
       const d = drag!; const cur = this.els[this.index]; const nb = neighbor(dxScreen);
       this.els.forEach((e) => { if (e !== cur && e !== nb) { e.classList.remove('is-peek'); e.style.transform = ''; } });
       const dx = (nb ? dxScreen : dxScreen * 0.25) / d.k; // rubber-band at the ends
       cur.style.transition = 'none'; cur.style.transform = `translateX(${dx}px)`;
-      if (nb) { nb.classList.add('is-peek'); this.prime(this.els.indexOf(nb)); nb.style.transition = 'none'; nb.style.transform = `translateX(${dx + (dxScreen < 0 ? 390 : -390)}px)`; }
+      parallax(cur, dx, 'none');
+      if (nb) { nb.classList.add('is-peek'); this.prime(this.els.indexOf(nb)); bandsOut(nb); nb.style.transition = 'none'; nb.style.transform = `translateX(${dx + (dxScreen < 0 ? 390 : -390)}px)`; }
     };
 
     const settle = (commit: boolean, dxScreen: number) => {
@@ -193,10 +207,13 @@ export class Reel {
       const target = commit && nb ? (dxScreen < 0 ? -390 : 390) : 0;
       const ease = `transform ${ms}ms ${SETTLE_EASE}`;
       cur.style.transition = ease; cur.style.transform = `translateX(${target}px)`;
+      parallax(cur, 0, ease);
       if (nb) { nb.style.transition = ease; nb.style.transform = `translateX(${commit ? 0 : dxScreen < 0 ? 390 : -390}px)`; }
+      // A committed swipe: the old bands exit as the new ones enter, during the settle.
+      if (commit && nb) { bandsExit(cur, ms / 1000); bandsIn(nb); }
       clearTimeout(this.settling);
       const from = this.index;
-      this.pendingSettle = () => { this.goto(commit && nb ? from + (dxScreen < 0 ? 1 : -1) : from); };
+      this.pendingSettle = () => { this.o.stage.classList.remove('is-dragging'); this.goto(commit && nb ? from + (dxScreen < 0 ? 1 : -1) : from); };
       this.settling = window.setTimeout(() => this.flushSettle(), ms);
     };
 
@@ -214,7 +231,7 @@ export class Reel {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.trail.push({ x: e.clientX, t: e.timeStamp });
       if (drag.trail.length > 8) drag.trail.shift();
-      if (!drag.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { drag.on = true; app.setPointerCapture?.(e.pointerId); }
+      if (!drag.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { drag.on = true; app.setPointerCapture?.(e.pointerId); stage.classList.add('is-dragging'); }
       if (drag.on) { drag.dx = dx; place(dx); }
     });
     app.addEventListener('pointerup', (e) => {
