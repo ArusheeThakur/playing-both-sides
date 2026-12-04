@@ -1,0 +1,18 @@
+/* Scoreboard: two pasted paper tickets under the progress bars. */
+.scoreboard { position: absolute; z-index: 40; left: 14px; right: 14px; top: 22px; height: 46px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.sb-ticket { position: relative; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 9px; align-items: end; padding: 5px 10px 4px 8px; }
+.sb-ticket::before { content: ''; position: absolute; inset: 0; background: var(--paper); filter: url(#rough-lg); z-index: -1; }
+.scoreboard { isolation: isolate; }
+.sb-ticket--claude { grid-template-columns: auto auto; direction: rtl; padding: 4px 8px 4px 10px; }
+.sb-ticket--claude > * { direction: ltr; }
+.sb-label { grid-column: 1 / 3; font-size: var(--t-micro); line-height: 1; margin-bottom: 2px; }
+.sb-score { font-size: 30px; line-height: .95; }
+.sb-tally { display: flex; align-items: center; height: 26px; min-width: 18px; }
+.sb-tally svg { display: block; }
+.sb-vs { font-size: 22px; color: var(--ink-black); padding: 0 6px; line-height: 1.1; position: relative; }
+.sb-vs::before { content: ''; position: absolute; inset: 2px 0; background: var(--paper); filter: url(#rough-lg); z-index: -1; }
+.sb-stamp { position: absolute; top: -8px; display: flex; align-items: center; gap: 2px; color: var(--ink-pink); rotate: -6deg; }
+.sb-ticket--chatgpt .sb-stamp { left: calc(100% - 6px); }
+.sb-ticket--claude .sb-stamp { right: calc(100% - 6px); }
+.sb-ring { display: block; width: 26px; height: 26px; border: 3px solid currentColor; border-radius: 50%; }
+.sb-stamp b { font-size: 11px; font-weight: 500; }

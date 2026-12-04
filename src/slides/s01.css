@@ -1,0 +1,14 @@
+.s01 .s01-sun { left: 120px; top: calc(14.5% + 230px); }
+.s01 .s01-title { margin: 0; position: absolute; inset: 0; font-weight: inherit; }
+.s01 .s01-title > span { position: absolute; line-height: .8; }
+.s01 .s01-playing { font-size: 180px; left: -34px; top: 14.5%; letter-spacing: -0.04em; }
+.s01 .s01-both { font-size: 330px; left: 4px; top: calc(14.5% + 142px); line-height: .86; letter-spacing: -0.01em; }
+.s01 .s01-sides { font-size: 250px; left: 8px; bottom: -26px; font-style: italic; letter-spacing: -0.05em; }
+.s01 .s01-kicker { left: 22px; top: 84px; margin: 0; }
+.s01 .s01-tagline { left: 24px; top: calc(57.25% + 96px); margin: 0; font-size: 26px; line-height: 1; text-align: left; }
+.s01 .s01-tagline .line { display: block; }
+.s01 .s01-star { right: 64px; top: 12.5%; font-size: 150px; line-height: 1; }
+.s01 .s01-disclosure {
+  right: 14px; bottom: 14px; width: 230px; padding: 6px 8px; margin: 0;
+  background: var(--paper); font-size: var(--t-micro); line-height: 1.5; letter-spacing: .08em; z-index: 30;
+}

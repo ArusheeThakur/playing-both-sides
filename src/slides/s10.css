@@ -1,0 +1,11 @@
+.s10 .s10-circle { border-radius: 50%; }
+.s10 .s10-label { margin: 0; }
+.s10 .s10-label--a { left: 22px; }
+.s10 .s10-label--b { right: 22px; text-align: right; color: var(--ink-black); }
+.s10 .s10-lens { left: 150px; width: 250px; text-align: center; }
+.s10 .s10-lens p { margin: 0 0 10px; }
+.s10 .s10-topics { list-style: none; margin: 0; padding: 0; font-size: 34px; line-height: 1.04; letter-spacing: -0.03em; }
+.s10 .s10-stats { list-style: none; margin: 0; padding: 0; left: 22px; right: 22px; bottom: 150px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.s10 .s10-stats li { display: grid; border-top: 1.5px solid var(--ink-black); padding-top: 6px; }
+.s10 .s10-stats b { font-size: 64px; line-height: .9; font-weight: 400; }
+.s10 .s10-line { left: 22px; bottom: 44px; margin: 0; font-size: 42px; line-height: .98; letter-spacing: -0.03em; }

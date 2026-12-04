@@ -1,9 +1,0 @@
-:root { --paper: #EFE9DC; --ink-teal: #0C8F8B; --ink-orange: #FF6A3D; --ink-black: #1B1B1F; }
-html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink-black); }
-.stage { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 8vw; box-sizing: border-box; }
-h1 { margin: 0; line-height: .85; font-size: 22vmin; display: flex; flex-direction: column; }
-h1 span { mix-blend-mode: multiply; }
-.teal { color: var(--ink-teal); font-family: 'Fraunces', serif; font-weight: 900; }
-.orange { color: var(--ink-orange); font-family: 'Anton', sans-serif; text-transform: uppercase; }
-.serif { font-family: 'Fraunces', serif; font-weight: 900; }
-.meta { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .15em; font-size: 11px; }

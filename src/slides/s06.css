@@ -1,0 +1,21 @@
+.s06 .s06-field { inset: -10px; }
+.s06 .s06-wanted { left: 18px; top: 78px; margin: 0; font-size: 132px; line-height: .8; letter-spacing: -0.01em; }
+.s06 .s06-sub { right: 22px; top: 96px; margin: 0; font-size: 26px; line-height: 1; text-align: right; }
+/* The classifieds page: a paper knockout so teal and orange print true. */
+.s06 .s06-page { left: 16px; right: 16px; top: 300px; bottom: 44px; background: var(--paper); padding: 12px 12px 10px; display: flex; flex-direction: column; box-sizing: border-box; rotate: -.6deg; }
+.s06 .s06-legend { display: flex; justify-content: space-between; font-size: var(--t-micro); border-bottom: 1.5px solid var(--ink-black); padding-bottom: 6px; margin-bottom: 6px; }
+.s06 .s06-bands { list-style: none; margin: 0; padding: 0; flex: 1.5; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+.s06 .s06-band { position: relative; flex: var(--weight) 1 0; min-height: 15px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+.s06 .s06-ink { position: absolute; top: 0; bottom: 0; }
+.s06 .s06-ink--a { left: 0; width: calc(var(--share) * 100% + 4px); }
+.s06 .s06-ink--b { right: 0; width: calc((1 - var(--share)) * 100% + 4px); }
+.s06 .s06-pct, .s06 .s06-name { position: relative; font-size: var(--t-micro); color: var(--paper); }
+.s06 .s06-name { color: var(--ink-black); background: var(--paper); padding: 1px 5px; }
+.s06 .s06-won { font-size: var(--t-micro); margin: 8px 0 0; }
+.s06 .s06-cols-head { margin: 12px 0 6px; font-size: var(--t-micro); border-top: 1.5px solid var(--ink-black); padding-top: 8px; font-weight: 500; }
+.s06 .s06-cols { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; min-height: 0; }
+.s06 .s06-col { display: flex; flex-direction: column; min-height: 0; }
+.s06 .s06-bars { flex: 1; display: flex; align-items: flex-end; gap: 0; border-bottom: 1.5px solid var(--ink-black); min-height: 0; }
+.s06 .s06-bar { flex: 1; height: calc(var(--v) * 2%); position: relative; margin-right: -4px; }
+.s06 .s06-bar b { position: absolute; top: 4px; left: 0; right: 0; text-align: center; color: var(--paper); font-size: var(--t-micro); font-weight: 500; }
+.s06 .s06-col-name { font-size: 22px; margin-top: 4px; }

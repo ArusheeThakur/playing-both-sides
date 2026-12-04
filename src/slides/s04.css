@@ -1,0 +1,9 @@
+.s04 .s04-chart { left: 0; top: 0; overflow: visible; }
+.s04 .s04-grid { stroke: currentColor; stroke-width: .6; stroke-dasharray: 1 4; opacity: .55; }
+.s04 .s04-months { list-style: none; margin: 0; padding: 0; right: 12px; top: 0; bottom: 0; width: 14px; }
+.s04 .s04-months li { position: absolute; writing-mode: vertical-rl; transform: rotate(180deg); font-size: var(--t-micro); }
+.s04 .s04-head { right: -14px; bottom: 84px; margin: 0; font-size: 80px; line-height: .8; letter-spacing: -0.045em; text-align: right; }
+.s04 .s04-key { left: 22px; bottom: 40px; margin: 0; display: grid; gap: 3px; max-width: 240px; }
+.s04 .s04-key dt { margin-bottom: 4px; }
+.s04 .s04-key dd { margin: 0; display: flex; gap: 7px; align-items: center; }
+.s04 .s04-ring-key { display: inline-block; width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }

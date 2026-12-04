@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Placeholder: shapes only. Replace with the illustrator's line art (black on transparent). -->
+  <circle cx="100" cy="92" r="46" fill="none" stroke="#000" stroke-width="7"/>
+  <rect x="80" y="140" width="40" height="22" fill="#000"/>
+  <rect x="86" y="167" width="28" height="7" fill="#000"/>
+  <g stroke="#000" stroke-width="7" stroke-linecap="square">
+    <line x1="100" y1="14" x2="100" y2="32"/><line x1="30" y1="92" x2="12" y2="92"/><line x1="170" y1="92" x2="188" y2="92"/>
+    <line x1="48" y1="40" x2="36" y2="28"/><line x1="152" y1="40" x2="164" y2="28"/>
+  </g>
+  <path d="M74 98 L92 74 L104 106 L126 80" fill="none" stroke="#000" stroke-width="7"/>
+  <rect x="150" y="140" width="22" height="22" transform="rotate(18 161 151)" fill="#000"/>
+  <circle cx="34" cy="150" r="10" fill="#000"/>
+  <polygon points="170,180 186,190 168,196" fill="#000"/>
+</svg>

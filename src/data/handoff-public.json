@@ -1,0 +1,148 @@
+{
+  "experience_title": "Playing Both Sides: The Unofficial AI Wrapped",
+  "year": 2026,
+  "public_disclosure": "An unofficial performance review based on a selection of 2026 chats.",
+  "slides": [
+    {
+      "index": 1,
+      "title": "First Words",
+      "public_copy": {
+        "kicker": "An early chat · January",
+        "headline": "Can we skip the blank slate?",
+        "body": "Before opening new project chats, I wanted ChatGPT caught up on the backstory."
+      }
+    },
+    {
+      "index": 2,
+      "title": "Certified Yapper",
+      "public_copy": {
+        "headline": "A full art direction brief. Then four words.",
+        "body": "One minute I’m specifying velvet folds and reflected light. The next, I’m asking for a shorter draft."
+      }
+    },
+    {
+      "index": 3,
+      "title": "The Loyalty Crisis",
+      "public_copy": {
+        "headline": "The job kept changing",
+        "items": [
+          "Winter and spring · research and critique",
+          "Summer · interactive prototypes",
+          "Late year · polish and release prep"
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "title": "Neither of Us Sleeps",
+      "public_copy": {
+        "headline": "The portfolio review made it past midnight",
+        "items": [
+          "Just after midnight · a robot self-portrait",
+          "After 2 a.m. · a 3D bookshelf brainstorm",
+          "After midnight · tighter portfolio copy"
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "title": "The Unpaid Employees",
+      "public_copy": {
+        "headline": "ChatGPT’s job description got out of hand",
+        "items": [
+          "Research assistant",
+          "Creative director’s sounding board",
+          "Design critic",
+          "Copy editor",
+          "Trivia host and shopping adviser"
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "title": "Playing Both Sides",
+      "public_copy": {
+        "headline": "The Wrapped itself became the handoff",
+        "body": "The plan was for ChatGPT to pull together the findings and Claude Code to build the experience."
+      }
+    },
+    {
+      "index": 7,
+      "title": "Professionalism Has Left the Chat",
+      "public_copy": {
+        "headline": "Bestie energy. Very specific feedback.",
+        "items": [
+          "Playful nicknames",
+          "Extra vowels when excited",
+          "An occasional laugh in the middle of a revision"
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "title": "Final_Final_v27",
+      "public_copy": {
+        "headline": "One last change™",
+        "items": [
+          "Tweak when the island panel opens",
+          "Get ready to commit",
+          "Check the water motion one more time",
+          "Ask for the final commit"
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "title": "The Favorite Child",
+      "public_copy": {
+        "headline": "A compliment can come with a sequel",
+        "items": [
+          "Praise for the research, followed by a deeper brief",
+          "Love for the title options, followed by a simpler finale",
+          "An affectionate reaction to the little robot"
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "title": "The Cheating Receipts",
+      "public_copy": {
+        "headline": "Receipt pending",
+        "body": "The Wrapped handoff is on record. Same-hour comparisons are unverified."
+      }
+    },
+    {
+      "index": 11,
+      "title": "You Really Typed That",
+      "public_copy": {
+        "headline": "I asked ChatGPT to depict how I treat it",
+        "items": [
+          "Make the AI a cute little robot and show how I treat it",
+          "Have a car hit a signpost to change the career arrows",
+          "Turn my books into a customizable 3D library"
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "title": "The Annual Performance Review",
+      "public_copy": {
+        "kicker": "Personality reveal",
+        "headline": "The Chaotic Architect",
+        "body": "I came in with an idea and left with a visual system, a motion pass and a release checklist.",
+        "items": [
+          "ChatGPT role · Brainstorming Bestie",
+          "ChatGPT role · Professional Scope Creep Enabler"
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "title": "And the Winner Is...",
+      "public_copy": {
+        "headline": "The performance review is in",
+        "body": "Two AI assistants. One very ambitious backlog."
+      }
+    }
+  ]
+}
