@@ -3,7 +3,7 @@ import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { htDisc, rect } from '../engine/art';
 import { CATEGORIES, type Category, type Platform } from '../data/types';
-import { caption, headline, poster, sideLabel, type Side } from './common';
+import { caption, headline, poster, sideLabel, stamped, type Side } from './common';
 
 const TITLES: Record<Category, string> = {
   creative_brainstorming: 'Head of Brainstorming', ux_product_design: 'Head of Product Design', career_applications: 'Career Coach',
@@ -21,10 +21,10 @@ export function topRole(p: Platform): string {
 }
 
 export const s05: SlideDef = {
-  id: '05', title: 'The Unpaid Employees', duration: 6, bg: 'pink',
+  id: '05', title: 'The Unpaid Employees', duration: 5, bg: 'pink',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const role = (id: Side, p: Platform) => h('div', { cls: 'role', anim: `role-${id}` }, sideLabel(id, p.label), h('p', { cls: 'role-title', anim: `role-${id}-title` }, p.role ?? topRole(p)));
+    const role = (id: Side, p: Platform) => stamped(ctx.round?.winner, id, h('div', { cls: 'role', anim: `role-${id}` }, sideLabel(id, p.label), h('p', { cls: 'role-title', anim: `role-${id}-title` }, p.role ?? topRole(p))));
     // Badges on lanyards (top), tear-off tabs (bottom).
     const badges = [0, 1, 2].map((i) => [
       rect(2, 40, 'black', { left: 70 + i * 110, top: 0 }),

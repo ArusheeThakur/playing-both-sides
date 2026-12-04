@@ -1,22 +1,24 @@
 // 12 And the Winner Is... Black. The scoreboard becomes the poster.
 import type { SlideDef } from '../engine/reel';
-import { h } from '../engine/dom';
+import { h, num } from '../engine/dom';
+import { verdict } from '../data/score';
 import { disc, ht, star } from '../engine/art';
 import { drawShareCard, verdictLine } from '../engine/sharecard';
-import { caption, duo, headline, poster, sideLabel } from './common';
+import { duo, headline, poster, sideLabel, stamped } from './common';
 
 export const s12: SlideDef = {
   id: '12', title: 'And the Winner Is...', duration: 6, bg: 'black', hideScoreboard: true,
   build(ctx) {
     const d = ctx.data, s = ctx.finalScore;
-    const side = (id: 'chatgpt' | 'claude') => h('div', { cls: `stat stat--${id}`, anim: `final-${id}` },
-      h('span', { cls: `num stat-num side-${id} is-display`, anim: `final-score-${id}` }, String(s[id])),
-      sideLabel(id, d.platforms[id].label));
+    const win = verdict(s);
+    // Winner gets the stamp; the losing side rests slightly dimmed (still above contrast minimums).
+    const side = (id: 'chatgpt' | 'claude') => stamped(win, id, h('div', { cls: `stat stat--${id}${win !== 'complicated' && win !== id ? ' is-loser' : ''}`, anim: `final-${id}` },
+      num(s[id], false, { cls: `stat-num side-${id} is-display`, anim: `final-score-${id}` }),
+      sideLabel(id, d.platforms[id].label)));
     let blobUrl = '';
     drawShareCard(d, s).then((c) => c.toBlob((b) => { if (b) blobUrl = URL.createObjectURL(b); }, 'image/png'));
     const button = (label: string, cls: string, fn: () => void, anim: string) => {
-      const b = h('button', { cls: `btn ${cls} ui-only`, type: 'button', anim, 'data-interactive': '' }, label);
-      b.addEventListener('pointerup', (e) => e.stopPropagation());
+      const b = h('button', { cls: `btn ${cls} ui-only m-last`, type: 'button', anim, 'data-interactive': '' }, label);
       b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
       return b;
     };
@@ -34,8 +36,8 @@ export const s12: SlideDef = {
       content: [
         headline(['And the winner is...']),
         duo(side('chatgpt'), side('claude'), 'row', 150),
-        h('p', { cls: 'verdict', anim: 'verdict' }, verdictLine(d, s)),
-        caption('More of you, not better.'),
+        h('p', { cls: 'verdict m-late', anim: 'verdict' }, verdictLine(d, s)),
+        h('p', { cls: 'caption m-late', anim: 'caption' }, 'More of you, not better.'),
       ],
       footer: h('div', { cls: 'actions', anim: 'actions' },
         button('Save card', '', save, 'btn-save'),

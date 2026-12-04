@@ -2,10 +2,10 @@
 import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { disc, htDisc, wave } from '../engine/art';
-import { caption, headline, poster, sideLabel } from './common';
+import { caption, headline, poster, sideLabel, stamped } from './common';
 
 export const s06: SlideDef = {
-  id: '06', title: 'Two Different Personalities', duration: 6, bg: 'cream',
+  id: '06', title: 'Two Different Personalities', duration: 5, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     const pg = g.feedback.politeness_rate_percent, pc = c.feedback.politeness_rate_percent;
@@ -22,8 +22,8 @@ export const s06: SlideDef = {
       ],
       content: [
         headline(['Two different', 'personalities']),
-        h('div', { cls: 'role', anim: 'nickname' }, sideLabel('chatgpt', `${g.label} calls you`), h('p', { cls: 'role-title side-chatgpt is-display', style: 'font-size:44px' }, g.nickname ?? 'Bestie')),
-        h('div', { cls: 'role', anim: 'signature' }, sideLabel('claude', `Every ${c.label} chat starts`), h('p', { cls: 'role-title side-claude is-display', style: 'font-size:44px' }, c.signature_phrase ?? 'hmm so')),
+        stamped(ctx.round?.winner, 'chatgpt', h('div', { cls: 'role', anim: 'nickname' }, sideLabel('chatgpt', `${g.label} calls you`), h('p', { cls: 'role-title side-chatgpt is-display', style: 'font-size:44px' }, g.nickname ?? 'Bestie'))),
+        stamped(ctx.round?.winner, 'claude', h('div', { cls: 'role', anim: 'signature' }, sideLabel('claude', `Every ${c.label} chat starts`), h('p', { cls: 'role-title side-claude is-display', style: 'font-size:44px' }, c.signature_phrase ?? 'hmm so'))),
         caption(politeness),
       ],
     });

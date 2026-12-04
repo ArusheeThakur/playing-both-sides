@@ -11,6 +11,8 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --margin: 28px;
+  /* Motion: one shared ease (GSAP power3.out equivalent). */
+  --ease: cubic-bezier(.22, 1, .36, 1);
   --t-label: 12px;
   --t-caption: 20px;
   --t-head: 40px;

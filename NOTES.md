@@ -104,3 +104,43 @@ SPEC.md updated first (sections 1, 2, 3 accessibility, 4, 5, 6 and 8).
 - Rules checker at 390x844 and 1080x1920: only the slide 10 word count flags. Screenshots reviewed.
 - Touch emulation (Playwright, hasTouch, CDP touch events): drag follows the finger (current slide at -100 px, next at +290 px), swipe left and right, a slow 25 px drag snaps back, a 30 px flick in 30 ms advances, both ends hold, tap zones work, quote taps reveal without advancing, Save downloads without advancing, Replay returns to 01, the hint hides after the first touch, no auto-advance after 7 s, no re-award on revisit. No console errors.
 - Record mode: 12 slides at their durations, about 71 s, no UI visible.
+
+## Stage 2, pass 1: motion
+The static build is tagged `static-v1` (pushed) for rollback. SPEC section 6 was rewritten first; section 5's record durations were updated.
+
+### Decisions
+- `src/engine/motion.ts` builds one paused GSAP timeline per slide from classes and `data-anim` hooks. It uses one shared ease (`power3.out`; CSS twin `--ease: cubic-bezier(.22,1,.36,1)`) and four durations (fast .35, base .6, count 1.0, settle .26). The stamp's `back.out` overshoot is the one exception.
+- Every tween is `fromTo` and ends by clearing its inline props, so the CSS layout is always the resting frame. The stamp's rest rotation (3deg) and its overprint offset (3px) live in CSS.
+- Lifecycle in `Reel`:
+  - A never-visited slide that peeks in during a swipe is primed: its pre-entrance state shows, so you see only its background.
+  - The first visit plays the entrance.
+  - Leaving a slide, or rebuilding on resize, jumps any running or primed entrance to its end and drops it.
+  - Revisits show the resting frame.
+  - Replay clears the visit history.
+- Scoring: on a point slide's first visit the scoreboard silently shows the score before that round. When the stamp lands, `award(i)` ticks it up with "+1" and announces, but only if the user is still on slide `i`. Leaving early skips the announcement; the next slide's scoreboard already includes the point, so points are never doubled or lost.
+- The brief said "round slides 03 to 08"; with First words gone, the point slides are 02 to 07, so those get the stamp. The brief also said "11 slides" for record mode; the reel has 12.
+- The stamp ("Point" in a 2px box over a red-orange `--both` offset layer) sits in its own row under the winner's label. A hidden placeholder keeps row duos aligned. Pinning it to the side of the label covered text on 02 and 06. Slide 02's stacked numbers dropped from 96 to 84 px to fit the extra row at 9:16.
+- 03 gained a 12-month tally (initials plus a ChatGPT or Claude chip, `--both` for a tie) and "ChatGPT · 10 months / Claude · 2 months" labels; the stamp goes on the winner's label. The tally is `aria-hidden` because the sentence already says it. On lime, ChatGPT chips are outlined rings, which matches every other ChatGPT chip on lime.
+- Numbers count up via `data-value` and `data-digits` on `.num`, with their final width locked while counting. ChatGPT starts first, Claude 250 ms later.
+- 12: the scores count, the winner gets the stamp, the loser rests at 75% opacity (dimmed pink is about 3.5:1 on black, fine for large type), then the verdict and caption, then Save and Replay.
+- 10: the blur transition uses the shared ease. The ChatGPT caption is hidden while its quote is blurred and fades in 0.3 s after the reveal (CSS `:has`). In record mode the quotes stay blurred, so the caption stays hidden.
+- 01: the "Swipe left" hint text pulses opacity (2.2 s loop) until the first interaction; no pulse under reduced motion.
+- Reduced motion: opacity-only tweens in the same order. No count-up (numbers fade in with their final values), no transforms. The swipe settles instantly.
+- Swipes may now start on quotes and buttons. A drag never also clicks the control it ends on. A plain tap still belongs to the control.
+- A gesture made while the previous swipe is still settling completes that swipe first instead of cancelling it.
+- The tap highlight is turned off (it drew a grey box on quote taps); keyboard focus rings are unchanged.
+- Record mode: 5 s per slide, 6 s on the winner, about 61 s after the 1.5 s hold. The step indicator is hidden along with hints and buttons; the scoreboard stays as part of the story.
+- `reel.busy` is exposed for tests to wait for resting frames.
+- Bundle: JS 117 KB, 44.8 KB gzip (was 15.3 KB gzip); GSAP core is about 29 KB gzip of that. No GSAP plugins.
+
+### Tested
+- Rules checker on resting frames at 390x844 and 1080x1920: only the known slide 10 word count flags.
+- Touch emulation:
+  - 11 flicks 60 ms or 120 ms apart land exactly on slide 12, and 11 back land on 01. After a fast pass no slide has leftover inline animation state or a number off its final value.
+  - The fast pass made zero "Point" announcements, and going back made none.
+  - At normal pace the scores step 1-0, 2-0, 3-0, 3-1, 4-1, 4-2, with exactly six announcements even after swiping back and forth.
+  - A swipe starting on a quote navigates without toggling it. All earlier navigation checks still pass.
+- Reduced motion: no transforms during entrances, fully usable.
+- 4x CPU throttle, 390x844 at DPR 3: about 60 fps through swipes and entrances, 0 to 1 frames over 34 ms out of about 1750, in two runs.
+- Record mode at 1080x1920: slide changes every 5 s, 12 slides, no chrome, clean last frame.
+- Mid-animation frames reviewed: 02 count-up and stamp, 03 tally fill, 12 sequence, 10 reveal.

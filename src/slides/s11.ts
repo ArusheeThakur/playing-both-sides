@@ -19,7 +19,7 @@ export function inkArt(id: string | null, ink: string, style: string, anim: stri
 }
 
 export const s11: SlideDef = {
-  id: '11', title: 'The Annual Performance Review', duration: 7, bg: 'lime',
+  id: '11', title: 'The Annual Performance Review', duration: 5, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     const verdict = (id: Side, p: typeof g) => h('div', { cls: 'role', anim: `archetype-${id}` },

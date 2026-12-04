@@ -25,7 +25,7 @@ const vending = (x: CanvasRenderingContext2D) => {
 };
 
 export const s10: SlideDef = {
-  id: '10', title: 'You Really Typed This', duration: 7, bg: 'cream',
+  id: '10', title: 'You Really Typed This', duration: 5, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     const q = (id: Side, p: typeof g) => h('div', { cls: 'quote-block', anim: `quote-${id}` },

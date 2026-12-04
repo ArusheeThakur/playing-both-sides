@@ -14,7 +14,7 @@ Build plan in two main stages, then one later stage:
 
 ## 1. What this is
 
-A swipeable, vertical reel (12 slides, about 71 seconds when recorded) comparing one person's year with ChatGPT and Claude as a head-to-head scoreboard. Spotify Wrapped pacing, but every slide is its own animated risograph poster, like pages of an independent print publication.
+A swipeable, vertical reel (12 slides, about 61 seconds when recorded) comparing one person's year with ChatGPT and Claude as a head-to-head scoreboard. Spotify Wrapped pacing, but every slide is its own animated risograph poster, like pages of an independent print publication.
 
 - It ships first as a screen recording posted on X, so it must look excellent recorded at 1080x1920.
 - Tone: funny, affectionate roast. Never mean to either AI. A point means "this one got more of you", not "this one is better".
@@ -125,21 +125,21 @@ Slides 01, 08, 09, 10, 11 and 12 award nothing.
 
 ## 5. The 12 slides
 
-Navigation is manual (section 2): a slide stays until the user moves. The durations below apply only to record mode, where each slide gets at least 5 seconds, longer with more words. Backgrounds rotate so no two neighbors match. Copy below is final unless the data changes; numbers and user lines always come from `wrapped.json`. Numbers display without a "~" prefix; the disclosure covers them.
+Navigation is manual (section 2): a slide stays until the user moves. The durations below apply only to record mode (about 61 seconds in total). Backgrounds rotate so no two neighbors match. Copy below is final unless the data changes; numbers and user lines always come from `wrapped.json`. Numbers display without a "~" prefix; the disclosure covers them.
 
 | # | Title | Background | Record dur |
 |---|---|---|---|
-| 01 | Playing Both Sides | black | 6s |
+| 01 | Playing Both Sides | black | 5s |
 | 02 | Certified Yapper | cream | 5s |
-| 03 | The Loyalty Crisis | lime | 6s |
+| 03 | The Loyalty Crisis | lime | 5s |
 | 04 | Neither of Us Sleeps | black | 5s |
-| 05 | The Unpaid Employees | pink | 6s |
-| 06 | Two Different Personalities | cream | 6s |
-| 07 | Final_Final_v27 | lime | 6s |
+| 05 | The Unpaid Employees | pink | 5s |
+| 06 | Two Different Personalities | cream | 5s |
+| 07 | Final_Final_v27 | lime | 5s |
 | 08 | The Cheating Receipts | black | 5s |
-| 09 | The AI Rebound | pink | 6s |
-| 10 | You Really Typed This | cream | 7s |
-| 11 | The Annual Performance Review | lime | 7s |
+| 09 | The AI Rebound | pink | 5s |
+| 10 | You Really Typed This | cream | 5s |
+| 11 | The Annual Performance Review | lime | 5s |
 | 12 | And the Winner Is... | black | 6s |
 
 **01 Playing Both Sides.** Title "Playing" (lime) "Both" (pink) "Sides" (cream), centered. Caption: "Two AIs. One questionable human." Footer: `meta.disclosure` ("Unofficial. Numbers are illustrative."). Scoreboard at 0 to 0. A small "Swipe left" hint in the bottom band until the first interaction. Art: an overprinted sun (lime disc, pink halftone) above; overlapping half-discs below.
@@ -168,22 +168,34 @@ Navigation is manual (section 2): a slide stays until the user moves. The durati
 
 ## 6. Motion (stage 2)
 
-**Motion plan under design reset v2 (overrides anything below that conflicts):** expressive motion only in the top and bottom artwork bands, plus limited motion at the side edges. Nothing moves behind text or numbers in the safe zone; the safe zone background stays still. Numbers may count up in place. Transitions between slides may wipe or bleed through the bands but must leave each slide's safe zone clean and readable at rest. Pigment fields and halftone reveals apply to band artwork only. Respect `prefers-reduced-motion` with short fades.
+The static build is tagged `static-v1` for rollback.
 
+### Rules
+- Readability first. Text and numbers sit on solid backgrounds and never move under a texture. Motion only changes how things arrive, never where they end up: every element's resting position is its static layout position.
+- Everything plays once, when a slide first becomes active, and ends fully visible. Revisiting a slide shows its resting frame at once: no replay, no second point. Leaving a slide mid-entrance jumps that slide to its resting frame.
+- A slide that peeks in during a swipe shows its pre-entrance state (background and empty bands), then plays its entrance once the swipe settles.
+- GSAP core only, driven by the existing `data-anim` hooks and classes. One shared ease (`power3.out`, CSS `cubic-bezier(.22,1,.36,1)`) and four durations: fast 0.35 s, base 0.6 s, count 1.0 s, settle 0.26 s. The point stamp alone uses a slight overshoot (`back.out`).
+- `prefers-reduced-motion`: no movement or scaling, no count-up. Elements fade in (0.3 s) in the same order, and the stamp and scoreboard still update in sequence.
+- Navigation is unchanged: swipe follows the finger and settles with the shared ease; taps, arrows and Space work as before.
 
-Treat every slide as an animated poster.
+### Building blocks (every slide)
+- Band art: shapes pop in (fade plus a slight scale from their own center), staggered about 40 ms.
+- Headline lines rise in behind a soft mask (each line slides up out of a clip that moves with it), staggered about 80 ms.
+- Other safe-zone blocks fade up about 12 px, staggered about 80 ms.
+- Big numbers count up from 0 to their final value over about 1 s, ChatGPT first and Claude about 250 ms later. Number boxes are locked to their final width while counting, so nothing reflows.
 
-- Slowly drifting ink fields: a WebGL fragment shader that domain-warps noise and passes it through a halftone screen, drawn per ink and multiplied. Render at reduced resolution, cap the frame cost, and fall back to canvas or CSS on weak devices.
-- Organic gradient deformation: fields slowly stretch and bleed into each other like spreading pigment.
-- Overlapping shapes that create new colors as they cross.
-- Independently animated typographic elements: lines, words and numerals each move on their own timing.
-- Halftone imagery reveals: silhouettes appear as dots growing from nothing.
-- Seamless transitions between posters: ink fields and shapes from one slide carry into the next, using a halftone dissolve and a color bleed, never a plain crossfade.
-- Animated numbers and data visualizations: odometer-style number roll (600 to 900 ms, ease-out-expo), charts that draw themselves.
-- Ink-stamp scoreboard updates: scale 1.4 to 1, rotate about -4 degrees, a small bounce, a pink ink ring that spreads out.
-- Overprint slap: two ink layers land 80 ms apart, misregistered by about 6 px, then settle.
-- Every slide has three beats: entrance, one mid-slide event, and a clear resting frame that works as a screenshot. With manual navigation, the entrance and the scoreboard stamp run once when the slide becomes active (not on a timer), and the mid-slide event follows the entrance directly. Revisiting a slide shows its resting frame without replaying the stamp.
-- Swipe transitions follow the finger; on release the slide settles in about 250 ms.
+### Per slide
+- 01: title words reveal like headline lines; caption and disclosure fade in. The "Swipe left" hint pulses gently (opacity) until the first interaction; no pulse under reduced motion.
+- Point slides 02 to 07: once the numbers land (or the content settles, on 05 and 06), a small "Point" stamp thumps onto the winner's side: from 1.6x to 1x with slight overshoot, ending at a 3 degree rotation, its riso overprint layer sliding to a 3 px offset. Then the header scoreboard ticks up with "+1" and announces through `aria-live`.
+- 03 The Loyalty Crisis: a 12-month tally (month initials with a ChatGPT or Claude chip each) fills in month by month, about 50 ms apart, with "ChatGPT · n months" and "Claude · n months" labels beneath; the stamp lands on the winner's label.
+- 10 You Really Typed This: quotes start blurred and unblur on tap with a short ease. The ChatGPT caption appears only after its quote is revealed, fading in once the reveal finishes.
+- 12 And the Winner Is...: the scores count up, the winner's side gets the stamp, and the losing side dims to 75% opacity (still meets contrast). Then the verdict and caption fade in, and Save card and Replay fade in last.
+
+### Record mode
+`?record=1` autoplays all 12 slides in about 61 seconds: 5 seconds each, 6 seconds on the winner slide, after a 1.5 second hold. It shows no UI chrome (no step indicator, hints or buttons). The scoreboard stays, because it is part of the story. Built for a 1080x1920 (9:16) screen recording.
+
+### Later passes
+Pigment fields, halftone dissolves between slides and idle band motion are deferred. If they are added, they stay inside the top and bottom bands and never move behind text.
 
 ## 7. Data
 

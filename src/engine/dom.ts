@@ -43,7 +43,9 @@ export const fmt = (n: number | null, digits = 0): string =>
 export function num(n: number | null, approx: boolean, opts: { digits?: number; suffix?: string; anim?: string; cls?: string } = {}): HTMLElement {
   const el = h('span', { cls: `num ${opts.cls ?? ''}`.trim(), anim: opts.anim });
   void approx;
-  el.append(fmt(n, opts.digits));
+  // data-value / data-digits let the motion layer count up to the exact final value.
+  if (n !== null) { el.dataset.value = String(n); el.dataset.digits = String(opts.digits ?? 0); }
+  el.append(h('span', { cls: 'num-val' }, fmt(n, opts.digits)));
   if (opts.suffix && n !== null) el.append(h('span', { cls: 'num-suffix' }, opts.suffix));
   return el;
 }

@@ -44,6 +44,19 @@ export function stat(id: Side, p: Platform, value: number | null, label: string,
     sideLabel(id, label ? `${p.label}${o.sep ?? ' · '}${label}` : p.label, `label-${id}`));
 }
 
+/** The "Point" stamp for a round winner, with its riso overprint layer. Decorative: the scoreboard announces the point. */
+export const pointStamp = (id: Side, placeholder = false) =>
+  h('span', { cls: `point-stamp point-stamp--${id}${placeholder ? ' is-placeholder' : ''}`, anim: placeholder ? null : `stamp-${id}`, 'aria-hidden': 'true' },
+    h('span', { cls: 'ps-ink' }), h('span', { cls: 'ps-key' }, 'Point'));
+
+/** Adds the stamp to a side block if that side won this slide's round (a tie stamps both), else an invisible placeholder so rows stay aligned. */
+export function stamped(winner: Side | 'tie' | 'complicated' | null | undefined, id: Side, el: HTMLElement): HTMLElement {
+  const won = winner === id || winner === 'tie';
+  el.classList.add('has-stamp');
+  el.append(pointStamp(id, !won));
+  return el;
+}
+
 /** Two stats side by side, or stacked with "vs" between. */
 export const duo = (a: HTMLElement, b: HTMLElement, layout: 'row' | 'stack', size: number) =>
   h('div', { cls: `duo duo--${layout}`, anim: 'duo', style: `--num:${size}px` }, a,

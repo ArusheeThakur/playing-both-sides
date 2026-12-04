@@ -3,7 +3,8 @@ import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { disc, htDisc, star, wave } from '../engine/art';
 import { MONTHS } from '../data/types';
-import { headline, poster } from './common';
+import { duo, headline, poster, sideLabel, stamped, type Side } from './common';
+import { monthsWon } from '../data/score';
 
 const FULL: Record<string, string> = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -26,7 +27,7 @@ export function loyaltySentence(gm: Record<string, number | null>, cm: Record<st
 }
 
 export const s03: SlideDef = {
-  id: '03', title: 'The Loyalty Crisis', duration: 6, bg: 'lime',
+  id: '03', title: 'The Loyalty Crisis', duration: 5, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     return poster(ctx, {
@@ -42,6 +43,17 @@ export const s03: SlideDef = {
       content: [
         headline(['The loyalty crisis']),
         h('p', { cls: 'statement', anim: 'statement' }, loyaltySentence(g.monthly_prompts, c.monthly_prompts, g.label, c.label)),
+        // Month tally: which AI got more prompts each month. A visual repeat of the sentence, so hidden from screen readers.
+        h('div', { cls: 'tally', anim: 'tally', 'aria-hidden': 'true' }, ...MONTHS.map((m) => {
+          const a = g.monthly_prompts[m], b = c.monthly_prompts[m];
+          const win = a === null || b === null ? 'none' : a > b ? 'chatgpt' : b > a ? 'claude' : 'both';
+          return h('span', { cls: 'tally-month' }, h('i', { cls: `tally-mark chip chip--${win}`, anim: `tally-${m}` }), h('span', { cls: 'tally-letter' }, m[0]));
+        })),
+        duo(...(['chatgpt', 'claude'] as Side[]).map((id, k) => {
+          const n = monthsWon(ctx.data)[k];
+          return stamped(ctx.round?.winner, id, h('div', { cls: `stat stat--${id}`, anim: `months-${id}` },
+            sideLabel(id, `${ctx.data.platforms[id].label} · ${n ?? '—'} ${n === 1 ? 'month' : 'months'}`)));
+        }) as [HTMLElement, HTMLElement], 'row', 0),
       ],
     });
   },

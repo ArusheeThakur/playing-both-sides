@@ -5,7 +5,7 @@ import { disc, htDisc } from '../engine/art';
 import { caption, headline, poster } from './common';
 
 export const s09: SlideDef = {
-  id: '09', title: 'The AI Rebound', duration: 6, bg: 'pink',
+  id: '09', title: 'The AI Rebound', duration: 5, bg: 'pink',
   build(ctx) {
     const { shared: s, platforms: { chatgpt: g, claude: c } } = ctx.data;
     const approx = g.approximate || c.approximate;

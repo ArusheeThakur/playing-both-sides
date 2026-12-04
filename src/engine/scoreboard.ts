@@ -29,7 +29,7 @@ export class Scoreboard {
   }
 
   /** stamp: first visit of a point slide shows "+1" and announces the point; revisits only show the running score. */
-  set(score: Score, round?: Round, stamp = true) {
+  set(score: Score, round?: Round, stamp = true, announce = true) {
     for (const id of ['chatgpt', 'claude'] as const) {
       this.score[id].textContent = String(score[id]);
       const won = stamp && !!round && (round.winner === id || round.winner === 'tie');
@@ -38,7 +38,7 @@ export class Scoreboard {
     const msg = stamp && round && round.winner
       ? `${round.winner === 'tie' ? 'Tie, a point each' : `Point to ${this.labels[round.winner]}`}. ${this.labels.chatgpt} ${score.chatgpt}, ${this.labels.claude} ${score.claude}.`
       : `${this.labels.chatgpt} ${score.chatgpt}, ${this.labels.claude} ${score.claude}.`;
-    if (msg !== this.last) { this.live.textContent = msg; this.last = msg; }
+    if (announce && msg !== this.last) { this.live.textContent = msg; this.last = msg; }
   }
 
   show(visible: boolean) { this.el.style.display = visible ? '' : 'none'; }

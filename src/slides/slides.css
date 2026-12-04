@@ -35,3 +35,34 @@
 .s12 .btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
 .s12 .band--bottom { bottom: 0; }
 .s12 .verdict { margin: 0; font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 36px; line-height: 1.02; color: var(--cream); text-wrap: balance; }
+
+/* Point stamp: a small inked box on the winner's side. Rest state: rotated 3deg, overprint layer offset 3px. */
+.has-stamp { position: relative; }
+.point-stamp { position: relative; justify-self: center; display: inline-block; rotate: 3deg; margin-top: 4px; pointer-events: none; }
+.point-stamp.is-placeholder { visibility: hidden; }
+.ps-ink { position: absolute; inset: 0; background: var(--both); translate: 3px 3px; }
+.ps-key { position: relative; display: block; padding: 5px 8px 4px 9px; background: var(--bg); color: var(--black); box-shadow: inset 0 0 0 2px currentColor;
+  font-family: var(--font-mono); font-weight: 500; font-size: 12px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
+.slide[data-bg='black'] .point-stamp--chatgpt .ps-key { color: var(--lime); }
+.slide[data-bg='black'] .point-stamp--claude .ps-key { color: var(--pink); }
+/* The stamp always takes its own row under the side's label, so it never covers text. Placeholders only keep row duos aligned. */
+.duo--stack .point-stamp.is-placeholder, .role .point-stamp.is-placeholder { display: none; }
+.duo--row { align-items: start; }
+.is-loser { opacity: .75; }
+
+/* Month tally (03) */
+.tally { display: flex; gap: 6px; justify-content: center; }
+.tally-month { display: grid; justify-items: center; gap: 5px; width: 20px; }
+.tally-mark { margin: 0; width: 14px; height: 14px; }
+.chip--both { background: var(--both); }
+.chip--none { background: transparent; }
+.tally-letter { font-family: var(--font-mono); font-weight: 500; font-size: 12px; line-height: 1; }
+
+/* 10: the ChatGPT caption appears once its quote is revealed. */
+.quote-block .quote-caption { transition: opacity .35s var(--ease) .3s; }
+.quote-block:has(.quote-btn[aria-pressed='true']) .quote-caption { opacity: 0; transition-delay: 0s; }
+
+/* 01: gentle idle pulse on the swipe hint until the first interaction. */
+.swipe-hint .pulse { display: inline-block; animation: hint-pulse 2.2s var(--ease) infinite; }
+@keyframes hint-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .swipe-hint .pulse { animation: none; } }

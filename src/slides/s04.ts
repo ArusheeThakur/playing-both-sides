@@ -1,12 +1,13 @@
 // 04 Neither of Us Sleeps. Black.
 import type { SlideDef } from '../engine/reel';
 import { disc, ht, ring, star } from '../engine/art';
-import { caption, duo, headline, poster, stat } from './common';
+import { caption, duo, headline, poster, stamped, stat } from './common';
 
 export const s04: SlideDef = {
   id: '04', title: 'Neither of Us Sleeps', duration: 5, bg: 'black',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
+    const w = ctx.round?.winner;
     return poster(ctx, {
       top: [
         disc(60, 'lime', { left: 40, top: 8 }, 'moon'),
@@ -29,7 +30,7 @@ export const s04: SlideDef = {
       ],
       content: [
         headline(['Neither of us sleeps']),
-        duo(stat('chatgpt', g, g.late_night_percent, 'after dark', { suffix: '%', sep: ' ' }), stat('claude', c, c.late_night_percent, 'after dark', { suffix: '%', sep: ' ' }), 'row', 84),
+        duo(stamped(w, 'chatgpt', stat('chatgpt', g, g.late_night_percent, 'after dark', { suffix: '%', sep: ' ' })), stamped(w, 'claude', stat('claude', c, c.late_night_percent, 'after dark', { suffix: '%', sep: ' ' })), 'row', 84),
         caption('Circadian rhythm has left the chat.'),
       ],
     });

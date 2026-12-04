@@ -1,12 +1,13 @@
 // 02 Certified Yapper. Cream.
 import type { SlideDef } from '../engine/reel';
 import { ht, htDisc, rect } from '../engine/art';
-import { caption, duo, headline, poster, stat } from './common';
+import { caption, duo, headline, poster, stamped, stat } from './common';
 
 export const s02: SlideDef = {
   id: '02', title: 'Certified Yapper', duration: 5, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
+    const w = ctx.round?.winner;
     const bars = Array.from({ length: 13 }, (_, i) => rect(10, 14 + Math.abs(Math.sin(i * 1.3)) * 44, i % 2 ? 'pink' : 'lime', { left: 70 + i * 19, bottom: 6 }));
     return poster(ctx, {
       top: bars,
@@ -26,7 +27,7 @@ export const s02: SlideDef = {
       ],
       content: [
         headline(['Certified Yapper']),
-        duo(stat('chatgpt', g, g.totals.prompts, 'prompts'), stat('claude', c, c.totals.prompts, 'prompts'), 'stack', 96),
+        duo(stamped(w, 'chatgpt', stat('chatgpt', g, g.totals.prompts, 'prompts')), stamped(w, 'claude', stat('claude', c, c.totals.prompts, 'prompts')), 'stack', 84),
         caption('Somewhere, a GPU remembers your name.'),
       ],
     });

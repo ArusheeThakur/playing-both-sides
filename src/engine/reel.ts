@@ -4,6 +4,7 @@ import { addRound, rounds, type Round, type Score } from '../data/score';
 import { registration } from './print';
 import { h } from './dom';
 import { Scoreboard } from './scoreboard';
+import { buildEntrance, D } from './motion';
 
 export interface SlideCtx {
   data: Wrapped; H: number; num: number; total: number; record: boolean;
@@ -23,7 +24,8 @@ export interface ReelOpts { stage: HTMLElement; app: HTMLElement; slides: SlideD
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SWIPE_PX = 40;        // screen px to commit a swipe
 const FLICK_SPEED = 0.45;   // px per ms counts as a fast flick
-const SETTLE_MS = 260;
+const SETTLE_MS = D.settle * 1000;
+const SETTLE_EASE = 'cubic-bezier(.22,1,.36,1)'; // the shared ease (--ease)
 
 /**
  * Manual navigation: a slide stays until the user moves (swipe, tap zones, arrows, Space).
@@ -39,6 +41,10 @@ export class Reel {
   private scoreboard: Scoreboard;
   private last = 0;
   private settling = 0;
+  private pendingSettle: (() => void) | null = null;
+  private suppressClick = false;
+  /** Entrance timelines: created when a never-visited slide peeks in or becomes active, discarded at rest. */
+  private tls = new Map<number, gsap.core.Timeline>();
 
   constructor(private o: ReelOpts) {
     const rs = rounds(o.data);
@@ -58,6 +64,7 @@ export class Reel {
     const { o } = this;
     const final = this.scores[this.scores.length - 1] ?? { chatgpt: 0, claude: 0 };
     const rs = rounds(o.data);
+    this.finishAll();
     this.els.forEach((e) => e.remove());
     this.els = o.slides.map((def, i) => {
       const ctx: SlideCtx = {
@@ -84,12 +91,34 @@ export class Reel {
 
   rebuild(H: number) { this.o.H = H; this.build(); }
 
+  /** Pre-entrance state for a never-visited slide (used when it peeks in during a swipe). */
+  private prime(i: number) {
+    if (this.visited.has(i) || this.tls.has(i)) return;
+    this.tls.set(i, buildEntrance(this.els[i], () => this.award(i)));
+  }
+  /** Jump a slide's entrance to its resting frame and drop it. Its award is ignored unless it is still the active slide. */
+  private finish(i: number) {
+    const tl = this.tls.get(i);
+    if (!tl) return;
+    this.tls.delete(i);
+    tl.progress(1).kill();
+  }
+  /** True while any entrance is running (tests wait on this for resting frames). */
+  get busy() { return [...this.tls.values()].some((t) => t.isActive()); }
+  private finishAll(except = -1) { [...this.tls.keys()].forEach((k) => k !== except && this.finish(k)); }
+  /** The stamp has landed: tick the scoreboard up and announce, only if the user is still on that slide. */
+  private award(i: number) {
+    if (this.index !== i) return;
+    this.scoreboard.set(this.scores[i], this.roundFor[i], true);
+  }
+
   goto(i: number) {
     const n = this.o.slides.length;
     this.index = Math.max(0, Math.min(n - 1, i));
     this.elapsed = 0;
     this.started = true;
     const first = !this.visited.has(this.index);
+    this.finishAll(first ? this.index : -1);
     this.visited.add(this.index);
     this.els.forEach((e, k) => {
       e.classList.toggle('is-active', k === this.index);
@@ -98,18 +127,37 @@ export class Reel {
     });
     const el = this.els[this.index];
     const def = this.o.slides[this.index];
-    // Entrance and the scoreboard stamp run once, on the first visit. Going back never re-awards.
-    if (first) el.classList.add('is-entered');
-    this.scoreboard.set(this.scores[this.index], this.roundFor[this.index], first);
+    // Entrance and the scoreboard stamp run once, on the first visit. Going back never re-awards:
+    // the scoreboard always shows the running total for this slide.
     this.scoreboard.show(!def.hideScoreboard);
+    if (first) {
+      el.classList.add('is-entered');
+      const round = this.roundFor[this.index];
+      // Until the stamp lands, show the score before this round, silently.
+      if (round?.winner) this.scoreboard.set(this.index ? this.scores[this.index - 1] : { chatgpt: 0, claude: 0 }, undefined, false, false);
+      else this.scoreboard.set(this.scores[this.index], round, true);
+      const idx = this.index;
+      if (!this.tls.has(idx)) this.tls.set(idx, buildEntrance(el, () => this.award(idx)));
+      const tl = this.tls.get(idx)!;
+      tl.eventCallback('onComplete', () => { if (this.tls.get(idx) === tl) { this.tls.delete(idx); tl.kill(); } });
+      tl.play();
+    } else {
+      this.scoreboard.set(this.scores[this.index], this.roundFor[this.index], false);
+    }
     this.o.app.dataset.slide = def.id;
     this.o.stage.dataset.bg = def.bg;
     this.segs.forEach((seg, k) => seg.classList.toggle('is-filled', k <= this.index));
     this.o.stage.dispatchEvent(new CustomEvent('slide:enter', { detail: { index: this.index, id: def.id, first } }));
   }
-  next() { if (this.index < this.o.slides.length - 1) this.goto(this.index + 1); }
-  prev() { if (this.index > 0) this.goto(this.index - 1); }
-  replay() { this.visited.clear(); this.els.forEach((e) => e.classList.remove('is-entered')); this.goto(0); }
+  /** Finish a swipe that is still settling, so a fast next gesture builds on it instead of cancelling it. */
+  private flushSettle() {
+    clearTimeout(this.settling);
+    const f = this.pendingSettle; this.pendingSettle = null;
+    f?.();
+  }
+  next() { this.flushSettle(); if (this.index < this.o.slides.length - 1) this.goto(this.index + 1); }
+  prev() { this.flushSettle(); if (this.index > 0) this.goto(this.index - 1); }
+  replay() { this.finishAll(); this.visited.clear(); this.els.forEach((e) => e.classList.remove('is-entered')); this.goto(0); }
 
   /** Record mode only: advance on each slide's duration, hold the last frame. */
   private tick = (t: number) => {
@@ -133,26 +181,28 @@ export class Reel {
       this.els.forEach((e) => { if (e !== cur && e !== nb) { e.classList.remove('is-peek'); e.style.transform = ''; } });
       const dx = (nb ? dxScreen : dxScreen * 0.25) / d.k; // rubber-band at the ends
       cur.style.transition = 'none'; cur.style.transform = `translateX(${dx}px)`;
-      if (nb) { nb.classList.add('is-peek'); nb.style.transition = 'none'; nb.style.transform = `translateX(${dx + (dxScreen < 0 ? 390 : -390)}px)`; }
+      if (nb) { nb.classList.add('is-peek'); this.prime(this.els.indexOf(nb)); nb.style.transition = 'none'; nb.style.transform = `translateX(${dx + (dxScreen < 0 ? 390 : -390)}px)`; }
     };
 
     const settle = (commit: boolean, dxScreen: number) => {
       const cur = this.els[this.index]; const nb = neighbor(dxScreen);
       const ms = reducedMotion() ? 0 : SETTLE_MS;
       const target = commit && nb ? (dxScreen < 0 ? -390 : 390) : 0;
-      const ease = `transform ${ms}ms cubic-bezier(.2,.7,.2,1)`;
+      const ease = `transform ${ms}ms ${SETTLE_EASE}`;
       cur.style.transition = ease; cur.style.transform = `translateX(${target}px)`;
       if (nb) { nb.style.transition = ease; nb.style.transform = `translateX(${commit ? 0 : dxScreen < 0 ? 390 : -390}px)`; }
       clearTimeout(this.settling);
-      this.settling = window.setTimeout(() => {
-        if (commit && nb) this.goto(this.index + (dxScreen < 0 ? 1 : -1));
-        else this.goto(this.index);
-      }, ms);
+      const from = this.index;
+      this.pendingSettle = () => { this.goto(commit && nb ? from + (dxScreen < 0 ? 1 : -1) : from); };
+      this.settling = window.setTimeout(() => this.flushSettle(), ms);
     };
 
     app.addEventListener('pointerdown', (e) => {
       this.interacted();
-      if ((e.target as Element).closest('[data-interactive]') || !e.isPrimary) return;
+      this.flushSettle();
+      this.suppressClick = false;
+      if (!e.isPrimary) return;
+      // Swipes may start anywhere, quotes and buttons included; a plain tap on those stays theirs.
       const k = stage.getBoundingClientRect().width / 390;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, k, trail: [{ x: e.clientX, t: e.timeStamp }] };
     });
@@ -169,6 +219,7 @@ export class Reel {
       const d = drag; drag = null;
       if ((e.target as Element).closest('[data-interactive]') && !d.on) return;
       if (d.on) {
+        this.suppressClick = true; // a drag that ends on a quote or button must not also click it
         // Flick speed over the last ~100 ms of movement, so a slow start does not hide a fast release.
         const recent = d.trail.filter((p) => e.timeStamp - p.t <= 100);
         const p0 = recent[0] ?? d.trail[d.trail.length - 1];
@@ -180,6 +231,7 @@ export class Reel {
       if (e.clientX - r.left < r.width / 3) this.prev(); else this.next();
     });
     app.addEventListener('pointercancel', () => { if (drag?.on) settle(false, drag.dx); drag = null; });
+    app.addEventListener('click', (e) => { if (this.suppressClick) { this.suppressClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
     app.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
       // Let focused controls handle Space and Enter themselves.
@@ -194,7 +246,6 @@ export class Reel {
 export function quoteToggle(content: HTMLElement, blurred: boolean, label: string): HTMLButtonElement {
   const b = h('button', { cls: 'quote-btn', type: 'button', 'data-interactive': '', 'aria-pressed': String(blurred) },
     content, h('span', { cls: 'sr-only' }, ` (${label}: press to blur or reveal)`)) as HTMLButtonElement;
-  b.addEventListener('pointerup', (e) => e.stopPropagation());
   b.addEventListener('click', (e) => { e.stopPropagation(); b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
   return b;
 }

@@ -5,7 +5,7 @@ import { disc, htDisc, star } from '../engine/art';
 import { caption, poster } from './common';
 
 export const s01: SlideDef = {
-  id: '01', title: 'Playing Both Sides', duration: 6, bg: 'black',
+  id: '01', title: 'Playing Both Sides', duration: 5, bg: 'black',
   build(ctx) {
     const d = ctx.data;
     const [w1, w2, ...rest] = d.title.split(/\s+/).length >= 3 ? d.title.split(/\s+/) : ['Playing', 'Both', 'Sides'];
@@ -29,8 +29,8 @@ export const s01: SlideDef = {
       ],
       footer: h('div', { cls: 'foot' },
         // Small swipe hint in the bottom band; hidden after the first interaction and in record mode.
-        h('p', { cls: 'swipe-hint label ui-only', anim: 'swipe-hint' }, h('span', { 'aria-hidden': 'true' }, '← '), 'Swipe left'),
-        h('p', { cls: 'footer', anim: 'disclosure' }, d.disclosure)),
+        h('p', { cls: 'swipe-hint label ui-only m-last', anim: 'swipe-hint' }, h('span', { cls: 'pulse' }, h('span', { 'aria-hidden': 'true' }, '← '), 'Swipe left')),
+        h('p', { cls: 'footer m-last', anim: 'disclosure' }, d.disclosure)),
     });
   },
 };
