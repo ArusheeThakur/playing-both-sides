@@ -1,0 +1,145 @@
+{
+  "meta": {
+    "title": "Playing Both Sides",
+    "year": 2026,
+    "timezone": "America/Indiana/Indianapolis",
+    "owner_name": null,
+    "data_status": "illustrative_mock_statistics",
+    "disclosure": "Unofficial creative retrospective. Numerical statistics are illustrative; qualitative insights draw on selected conversations."
+  },
+  "platforms": {
+    "chatgpt": {
+      "label": "ChatGPT",
+      "ink": "teal",
+      "data_status": "illustrative_mock_statistics",
+      "totals": {
+        "prompts": 12847,
+        "conversations": 1286,
+        "words": 687420,
+        "average_prompt_words": 53.5
+      },
+      "longest_conversation_prompts": 218,
+      "longest_streak_days": 42,
+      "busiest_month": "November",
+      "peak_hour_local": "01:00-02:00",
+      "late_night_percent": 28,
+      "monthly_prompts": {
+        "Jan": 624, "Feb": 782, "Mar": 945, "Apr": 1126, "May": 1362, "Jun": 1084,
+        "Jul": 728, "Aug": 864, "Sep": 1056, "Oct": 1682, "Nov": 2341, "Dec": 253
+      },
+      "usage_categories_percent": {
+        "creative_brainstorming": 22,
+        "ux_product_design": 20,
+        "career_applications": 17,
+        "research_learning": 14,
+        "writing_editing": 10,
+        "creative_coding": 7,
+        "everyday_recommendations": 5,
+        "casual_conversations": 3,
+        "random_curiosity": 2
+      },
+      "division_of_labor_percent": { "ideation": 35, "execution": 20, "refinement": 45 },
+      "communication": {
+        "girlypop": 386, "girl": 284, "lol": 742, "okay": 963, "bruh": 173,
+        "actually": 318, "one_last_thing": 128, "gimme_more": 156,
+        "not_ai_weird": 87, "i_cry": 64, "politeness_expressions": 287
+      },
+      "feedback": {
+        "revisions": 847, "corrections": 326, "praise": 412,
+        "revision_rate_percent": 6.59, "correction_rate_percent": 2.54,
+        "praise_rate_percent": 3.21, "politeness_rate_percent": 2.23
+      },
+      "first_words": {
+        "text": "Can we skip the blank slate?",
+        "date": "2026-01-19",
+        "paraphrase": true,
+        "fallback_copy": null,
+        "blur": false
+      },
+      "unexpected_prompt": {
+        "text": "Make the AI a cute little robot and show how I treat it.",
+        "paraphrase": true,
+        "blur": true
+      },
+      "nickname": "Girlypop",
+      "signature_phrase": null,
+      "archetype": "chaotic-creative-director",
+      "role": "Chief Brainstorming Officer",
+      "extra_roles": ["Brainstorming Bestie", "Professional Scope Creep Enabler"]
+    },
+    "claude": {
+      "label": "Claude",
+      "ink": "orange",
+      "data_status": "illustrative_draft_anchored_to_real_hints",
+      "anchors": [
+        "Claude history begins in March",
+        "Busiest month is October",
+        "Peak hour is mid afternoon",
+        "Writing habits: drawn-out openers, 'nopesss', doubled question marks, cuz and thru",
+        "Used for UX and portfolio critique, writing, and Claude Code components"
+      ],
+      "totals": {
+        "prompts": 7900,
+        "conversations": 590,
+        "words": 564850,
+        "average_prompt_words": 71.5
+      },
+      "longest_conversation_prompts": 164,
+      "longest_streak_days": 31,
+      "busiest_month": "October",
+      "peak_hour_local": "15:00-16:00",
+      "late_night_percent": 9,
+      "monthly_prompts": {
+        "Jan": 0, "Feb": 0, "Mar": 800, "Apr": 1200, "May": 620, "Jun": 240,
+        "Jul": 190, "Aug": 310, "Sep": 880, "Oct": 1820, "Nov": 1620, "Dec": 220
+      },
+      "usage_categories_percent": {
+        "creative_brainstorming": 14,
+        "ux_product_design": 24,
+        "career_applications": 19,
+        "research_learning": 8,
+        "writing_editing": 17,
+        "creative_coding": 12,
+        "everyday_recommendations": 1,
+        "casual_conversations": 3,
+        "random_curiosity": 2
+      },
+      "division_of_labor_percent": { "ideation": 25, "execution": 35, "refinement": 40 },
+      "communication": {
+        "girlypop": 12, "girl": 40, "lol": 301, "okay": 702, "bruh": 88,
+        "actually": 274, "one_last_thing": 96, "gimme_more": 61,
+        "not_ai_weird": 112, "i_cry": 9, "politeness_expressions": 164
+      },
+      "feedback": {
+        "revisions": 722, "corrections": 198, "praise": 288,
+        "revision_rate_percent": 9.14, "correction_rate_percent": 2.51,
+        "praise_rate_percent": 3.65, "politeness_rate_percent": 2.08
+      },
+      "first_words": {
+        "text": null,
+        "date": "2026-03",
+        "paraphrase": true,
+        "fallback_copy": "March. The capstone had questions.",
+        "blur": false
+      },
+      "unexpected_prompt": {
+        "text": "A vending machine that hands out compliments depending on your mood.",
+        "paraphrase": true,
+        "blur": true
+      },
+      "nickname": null,
+      "signature_phrase": "okayyy so...",
+      "archetype": "art-director",
+      "role": "Chief Taste Officer",
+      "extra_roles": ["Cringe Detector", "Honest Critic"]
+    }
+  },
+  "shared": {
+    "shared_projects": 12,
+    "same_hour_switches": 186,
+    "same_problem": 73,
+    "second_opinions": 94,
+    "fastest_switch_seconds": 43,
+    "overlap_topics": ["Portfolio", "Capstone", "Case studies", "The ocean world"]
+  }
+}
