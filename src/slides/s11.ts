@@ -1,68 +1,53 @@
-// 11 You Really Typed That: two paste-up quote cards on a poster wall, blurred by default. Inks pink, blue, black.
+// 11 You Really Typed That. Cream. Quotes blurred by default.
 import type { SlideDef } from '../engine/reel';
-import { blurrable } from '../engine/reel';
-import { h, lines } from '../engine/dom';
-import { halftone } from '../engine/print';
-import { metaStrip, slideEl, tag } from './common';
-import { wrap } from './s02';
-import './s11.css';
+import { quoteToggle } from '../engine/reel';
+import { h } from '../engine/dom';
+import { ht, rect } from '../engine/art';
+import { poster, sideLabel, type Side } from './common';
 
-type Draw = (g: CanvasRenderingContext2D) => void;
-const robot: Draw = (x) => {
-  x.fillStyle = 'rgba(0,0,0,.85)';
-  x.fillRect(58, 8, 4, 18); x.beginPath(); x.arc(60, 8, 7, 0, Math.PI * 2); x.fill();
-  x.beginPath(); x.roundRect(18, 26, 84, 64, 14); x.fill();
-  x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.roundRect(30, 96, 60, 48, 8); x.fill();
-  x.fillRect(8, 100, 18, 34); x.fillRect(94, 100, 18, 34);
+const robot = (x: CanvasRenderingContext2D) => {
+  x.fillStyle = 'rgba(0,0,0,.9)';
+  x.fillRect(58, 6, 4, 18); x.beginPath(); x.arc(60, 6, 7, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.roundRect(18, 24, 84, 62, 14); x.fill();
+  x.fillStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.roundRect(30, 92, 60, 50, 8); x.fill();
+  x.fillRect(8, 96, 18, 34); x.fillRect(94, 96, 18, 34);
   x.globalCompositeOperation = 'destination-out';
-  x.beginPath(); x.arc(44, 54, 9, 0, Math.PI * 2); x.arc(76, 54, 9, 0, Math.PI * 2); x.fill();
-  x.fillRect(46, 72, 28, 5);
-  x.beginPath(); x.moveTo(60, 106); x.bezierCurveTo(50, 96, 40, 112, 60, 126); x.bezierCurveTo(80, 112, 70, 96, 60, 106); x.fill();
+  x.beginPath(); x.arc(44, 52, 9, 0, Math.PI * 2); x.arc(76, 52, 9, 0, Math.PI * 2); x.fill(); x.fillRect(46, 70, 28, 5);
   x.globalCompositeOperation = 'source-over';
 };
-const vending: Draw = (x) => {
-  x.fillStyle = 'rgba(0,0,0,.85)'; x.fillRect(18, 6, 86, 146);
+const vending = (x: CanvasRenderingContext2D) => {
+  x.fillStyle = 'rgba(0,0,0,.9)'; x.fillRect(14, 4, 92, 144);
   x.globalCompositeOperation = 'destination-out';
-  x.fillRect(26, 16, 52, 90);
-  x.fillRect(26, 118, 52, 18); x.fillRect(86, 30, 10, 6); x.fillRect(86, 44, 10, 18);
+  x.fillRect(24, 14, 56, 88); x.fillRect(24, 114, 56, 20); x.fillRect(88, 30, 10, 6); x.fillRect(88, 44, 10, 20);
   x.globalCompositeOperation = 'source-over';
-  x.fillStyle = 'rgba(0,0,0,.45)';
-  for (let r = 0; r < 4; r++) for (let col = 0; col < 3; col++) { x.beginPath(); x.arc(36 + col * 16, 28 + r * 22, 6, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = 'rgba(0,0,0,.5)';
+  for (let r = 0; r < 4; r++) for (let col = 0; col < 3; col++) { x.beginPath(); x.arc(34 + col * 18, 26 + r * 21, 6, 0, Math.PI * 2); x.fill(); }
 };
 
 export const s11: SlideDef = {
-  id: '11', title: 'You Really Typed That', duration: 5, inks: ['pink', 'blue', 'black'],
+  id: '11', title: 'You Really Typed That', duration: 7, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const card = (p: typeof g, id: 'chatgpt' | 'claude', art: Draw) => {
-      const text = p.unexpected_prompt.text;
-      const sil = halftone({ w: 120, h: 156, ink: 'blue', cell: 4.5, angle: 30, seed: id === 'chatgpt' ? 21 : 22, draw: art, anim: `silhouette-${id}` });
-      sil.classList.add('s11-sil');
-      return blurrable(h('figure', { cls: `s11-card s11-card--${id}`, anim: `card-${id}` },
-        h('i', { cls: 's11-tape s11-tape--l ink c-pink fill' }), h('i', { cls: 's11-tape s11-tape--r ink c-pink fill' }),
-        sil,
-        h('figcaption', { cls: 'mono' }, tag(id, `tag-${id}`), ` Typed to ${p.label}`, p.unexpected_prompt.paraphrase ? ' · paraphrased' : ''),
-        h('blockquote', { cls: 'serif blur-target', anim: `quote-${id}` },
-          ...lines(wrap(text ? `“${text}”` : 'Nothing to see here. Probably.', 22), `quote-${id}`)),
-        h('span', { cls: 'hint mono blur-tag blur-tag--hidden ui-only' }, 'Tap to reveal'),
-      ), p.unexpected_prompt.blur);
-    };
-    const wall = halftone({
-      w: 540, h: ctx.H, ink: 'blue', cell: 9, angle: 45, seed: 9, anim: 'wall',
-      draw: (x, w, hh) => {
-        // Torn poster scraps left on the wall.
-        x.fillStyle = 'rgba(0,0,0,.13)';
-        x.save(); x.translate(w * 0.72, hh * 0.3); x.rotate(0.12); x.fillRect(-200, -150, 400, 300); x.restore();
-        x.save(); x.translate(w * 0.22, hh * 0.68); x.rotate(-0.08); x.fillRect(-210, -170, 420, 340); x.restore();
-      },
+    const q = (id: Side, p: typeof g) => h('div', { cls: 'quote-block', anim: `quote-${id}` },
+      sideLabel(id, `You really typed this to ${p.label}`),
+      quoteToggle(h('p', { cls: 'quote blur-target', anim: `quote-${id}-text`, style: 'font-size:26px' }, p.unexpected_prompt.text ? `“${p.unexpected_prompt.text}”` : 'Nothing to see here.'),
+        p.unexpected_prompt.blur, `Prompt typed to ${p.label}`));
+    return poster(ctx, {
+      top: [
+        rect(90, 22, 'pink', { left: 30, top: 18 }, 'tape-1', 'rotate:-14deg;opacity:.85'),
+        rect(90, 22, 'lime', { right: 30, top: 22 }, 'tape-2', 'rotate:12deg;opacity:.9'),
+        rect(60, 18, 'lime', { left: 160, top: 40 }, 'tape-3', 'rotate:4deg'),
+      ],
+      bottom: [
+        ht(120, 150, 'lime', { left: 40, top: 14 }, robot, { cell: 4.5, anim: 'robot-lime' }),
+        ht(120, 150, 'pink', { left: 46, top: 18 }, robot, { cell: 4.5, angle: 60, anim: 'robot-pink' }),
+        ht(120, 150, 'pink', { right: 40, top: 16 }, vending, { cell: 4.5, anim: 'vending' }),
+      ],
+      content: [
+        q('chatgpt', g),
+        q('claude', c),
+        h('p', { cls: 'label hint ui-only' }, 'Tap a quote to reveal it'),
+      ],
     });
-    return slideEl(ctx,
-      h('div', { cls: 's11-field ink ink--patchy fill c-pink rough-lg', anim: 'field-pink' }),
-      wall,
-      h('h2', { cls: 's11-head s11-head--top serif ink c-blue', anim: 'headline-top' }, ...lines(['You really'], 'headline-top')),
-      card(g, 'chatgpt', robot), card(c, 'claude', vending),
-      h('h2', { cls: 's11-head s11-head--bottom serif ink c-blue', anim: 'headline-bottom' }, ...lines(['typed', 'that.'], 'headline-bottom')),
-      metaStrip(ctx, this, { style: 'right:14px;top:96px', vertical: true, extra: ['Paste-up'] }),
-    );
   },
 };

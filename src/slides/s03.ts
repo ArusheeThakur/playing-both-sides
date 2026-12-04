@@ -1,49 +1,34 @@
-// 03 Certified Yapper: two enormous overprinting numerals. Inks teal, orange.
+// 03 Certified Yapper. Black.
 import type { SlideDef } from '../engine/reel';
-import { h, lines, num, numText } from '../engine/dom';
-import { halftone } from '../engine/print';
-import { metaStrip, slideEl, tag } from './common';
-import './s03.css';
+import { ht, htDisc, rect } from '../engine/art';
+import { caption, duo, headline, poster, stat } from './common';
 
 export const s03: SlideDef = {
-  id: '03', title: 'Certified Yapper', duration: 4, inks: ['teal', 'orange'],
+  id: '03', title: 'Certified Yapper', duration: 5, bg: 'black',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const mouth = halftone({
-      w: 440, h: 330, ink: 'orange', cell: 7, angle: 45, seed: 3, anim: 'mouth',
-      draw: (x, w, hh) => {
-        // Open mouth: lips, dark cavity, a row of teeth knocked out, a tongue.
-        x.fillStyle = 'rgba(0,0,0,.62)';
-        x.beginPath();
-        x.moveTo(20, 150); x.bezierCurveTo(90, 30, 170, 40, 220, 80); x.bezierCurveTo(270, 40, 350, 30, 420, 150);
-        x.bezierCurveTo(360, 300, 80, 300, 20, 150); x.fill();
-        x.globalCompositeOperation = 'destination-out';
-        x.beginPath(); x.moveTo(70, 150); x.bezierCurveTo(150, 105, 290, 105, 370, 150); x.bezierCurveTo(300, 240, 140, 240, 70, 150); x.fill();
-        x.globalCompositeOperation = 'source-over';
-        x.fillStyle = 'rgba(0,0,0,.9)';
-        x.beginPath(); x.moveTo(76, 152); x.bezierCurveTo(150, 120, 290, 120, 364, 152); x.bezierCurveTo(300, 232, 140, 232, 76, 152); x.fill();
-        x.globalCompositeOperation = 'destination-out';
-        for (let i = 0; i < 6; i++) x.fillRect(118 + i * 35, 128, 28, 22);
-        x.globalCompositeOperation = 'source-over';
-        x.fillStyle = 'rgba(0,0,0,.35)';
-        x.beginPath(); x.ellipse(w / 2, 205, 85, 30, 0, 0, Math.PI * 2); x.fill();
-        void hh;
-      },
+    const bars = Array.from({ length: 13 }, (_, i) => rect(10, 14 + Math.abs(Math.sin(i * 1.3)) * 44, i % 2 ? 'pink' : 'lime', { left: 70 + i * 19, bottom: 6 }));
+    return poster(ctx, {
+      top: bars,
+      bottom: [
+        ht(300, 150, 'pink', { left: 'calc(50% - 150px)', top: 10 }, (x, w, hh) => {
+          // Open mouth: lips with a cavity, teeth knocked out.
+          x.fillStyle = 'rgba(0,0,0,.9)';
+          x.beginPath(); x.moveTo(10, 60); x.bezierCurveTo(70, 0, 130, 10, 150, 30); x.bezierCurveTo(170, 10, 230, 0, 290, 60);
+          x.bezierCurveTo(240, 160, 60, 160, 10, 60); x.fill();
+          x.globalCompositeOperation = 'destination-out';
+          x.fillStyle = 'rgba(0,0,0,.55)';
+          x.beginPath(); x.moveTo(50, 62); x.bezierCurveTo(110, 36, 190, 36, 250, 62); x.bezierCurveTo(200, 120, 100, 120, 50, 62); x.fill();
+          void w; void hh;
+        }, { cell: 6, angle: 45, anim: 'mouth' }),
+        htDisc(120, 'lime', { left: 20, top: 40 }, { cell: 6, anim: 'dot-lime' }),
+        htDisc(90, 'lime', { right: 18, top: 70 }, { cell: 6, angle: 70, anim: 'dot-lime-2' }),
+      ],
+      content: [
+        headline(['Certified Yapper']),
+        duo(stat('chatgpt', g, g.totals.prompts, 'prompts'), stat('claude', c, c.totals.prompts, 'prompts'), 'stack', 96),
+        caption('Somewhere, a GPU remembers your name.'),
+      ],
     });
-    mouth.classList.add('s03-mouth');
-    const caption = (p: typeof g, id: string) => h('dl', { cls: `s03-cap s03-cap--${id} mono`, anim: `caption-${id}` },
-      h('dt', {}, tag(id as 'chatgpt' | 'claude', `tag-${id}`), ' ', p.label), h('dd', {}, `${numText(p.totals.prompts, p.approximate)} prompts`),
-      h('dd', {}, `${numText(p.totals.conversations, p.approximate)} conversations`),
-      h('dd', {}, `${numText(p.totals.words, p.approximate)} words`));
-    return slideEl(ctx,
-      mouth,
-      num(g.totals.prompts, g.approximate, { anim: 'num-chatgpt', cls: 's03-num s03-num--chatgpt grotesk ink ink--patchy c-teal' }),
-      num(c.totals.prompts, c.approximate, { anim: 'num-claude', cls: 's03-num s03-num--claude grotesk ink ink--patchy c-orange' }),
-      h('h2', { cls: 's03-head serif ink c-teal', anim: 'headline' }, ...lines(['Certified', 'Yapper'], 'headline')),
-      h('p', { cls: 's03-unit mono c-black', anim: 'unit' }, 'Prompts sent in ', String(ctx.data.year ?? '')),
-      caption(g, 'chatgpt'), caption(c, 'claude'),
-      h('p', { cls: 's03-line serif italic ink c-orange', anim: 'line' }, ...lines(['Somewhere, a GPU', 'remembers your name.'], 'line')),
-      metaStrip(ctx, this, { style: 'left:22px;right:22px;bottom:16px', extra: ['Point round'] }),
-    );
   },
 };

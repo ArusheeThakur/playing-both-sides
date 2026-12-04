@@ -1,7 +1,6 @@
 // Reel engine: slide registry, per-slide timers, progress bars, tap/hold/keys navigation, record mode.
 import type { Wrapped } from '../data/types';
 import { addRound, rounds, type Round, type Score } from '../data/score';
-import type { Ink } from './print';
 import { registration } from './print';
 import { h } from './dom';
 import { Scoreboard } from './scoreboard';
@@ -10,8 +9,9 @@ export interface SlideCtx {
   data: Wrapped; H: number; num: number; total: number; record: boolean;
   scoreBefore: Score; scoreAfter: Score; round?: Round; finalScore: Score; rounds: Round[];
 }
+export type Bg = 'lime' | 'pink' | 'black' | 'cream';
 export interface SlideDef {
-  id: string; title: string; duration: number; inks: Ink[];
+  id: string; title: string; duration: number; bg: Bg;
   /** Hide the scoreboard strip (slide 13 turns the scoreboard into the poster). */
   hideScoreboard?: boolean;
   build(ctx: SlideCtx): HTMLElement;
@@ -40,7 +40,7 @@ export class Reel {
     this.scoreboard = new Scoreboard({ chatgpt: o.data.platforms.chatgpt.label, claude: o.data.platforms.claude.label });
     this.build();
     this.bind();
-    this.paused = o.paused;
+    this.setPaused(o.paused);
     this.goto(o.start);
     requestAnimationFrame(this.tick);
   }
@@ -59,6 +59,7 @@ export class Reel {
       const el = def.build(ctx);
       el.classList.add('slide', `s${def.id}`);
       el.dataset.slide = def.id;
+      el.dataset.bg = def.bg;
       el.setAttribute('style', (el.getAttribute('style') ?? '') + registration(i + 3));
       return el;
     });
@@ -82,13 +83,14 @@ export class Reel {
     this.scoreboard.set(this.scores[this.index], this.roundFor[this.index]);
     this.scoreboard.show(!def.hideScoreboard);
     this.o.app.dataset.slide = def.id;
+    this.o.stage.dataset.bg = def.bg;
     this.paint();
   }
   next() { if (this.index < this.o.slides.length - 1) this.goto(this.index + 1); }
   prev() { this.goto(this.index - 1); }
-  replay() { this.paused = false; this.o.app.classList.remove('is-paused'); this.goto(0); }
+  replay() { this.setPaused(false); this.goto(0); }
 
-  setPaused(p: boolean) { this.paused = p; this.o.app.classList.toggle('is-paused', p && !this.o.record); }
+  setPaused(p: boolean) { this.paused = p; this.o.app.classList.toggle('is-paused', p && !this.o.record); this.scoreboard.setPaused(p); }
 
   private paint() {
     const dur = this.o.slides[this.index].duration;
@@ -113,6 +115,7 @@ export class Reel {
   private bind() {
     const { app, stage, record } = this.o;
     if (record) return; // record mode: no taps, no keys
+    this.scoreboard.pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); this.setPaused(!this.paused); });
     app.addEventListener('pointerdown', (e) => {
       if ((e.target as Element).closest('[data-interactive]')) return;
       this.held = false;
@@ -129,6 +132,8 @@ export class Reel {
     app.addEventListener('pointercancel', () => { clearTimeout(this.holdTimer); if (this.held) this.setPaused(this.pausedBeforeHold); });
     app.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
+      // Let focused controls handle Space and Enter themselves.
+      if ((e.target as Element).closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key === 'ArrowRight') this.next();
       else if (e.key === 'ArrowLeft') this.prev();
       else if (e.key === ' ') { e.preventDefault(); this.setPaused(!this.paused); }
@@ -136,11 +141,11 @@ export class Reel {
   }
 }
 
-/** Blur toggle: tap to blur or reveal; never navigates. */
-export function blurrable(el: HTMLElement, blurred: boolean): HTMLElement {
-  el.classList.add('blurrable');
-  el.dataset.interactive = '';
-  el.dataset.blurred = String(blurred);
-  el.addEventListener('pointerup', (e) => { e.stopPropagation(); el.dataset.blurred = String(el.dataset.blurred !== 'true'); });
-  return el;
+/** A quote as a button that toggles blur (tap, click, Enter or Space). Never navigates. */
+export function quoteToggle(content: HTMLElement, blurred: boolean, label: string): HTMLButtonElement {
+  const b = h('button', { cls: 'quote-btn', type: 'button', 'data-interactive': '', 'aria-pressed': String(blurred) },
+    content, h('span', { cls: 'sr-only' }, ` (${label}: press to blur or reveal)`)) as HTMLButtonElement;
+  b.addEventListener('pointerup', (e) => e.stopPropagation());
+  b.addEventListener('click', (e) => { e.stopPropagation(); b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  return b;
 }

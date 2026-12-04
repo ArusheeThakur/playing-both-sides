@@ -1,67 +1,49 @@
-// 04 The Loyalty Crisis: the chart is the poster. Inks teal, orange, pink marks.
+// 04 The Loyalty Crisis. Lime. A typographic sentence instead of a chart.
 import type { SlideDef } from '../engine/reel';
-import { h, lines, numText, svg } from '../engine/dom';
+import { h } from '../engine/dom';
+import { disc, htDisc, star, wave } from '../engine/art';
 import { MONTHS } from '../data/types';
-import { monthsWon } from '../data/score';
-import { metaStrip, slideEl, tag } from './common';
-import './s04.css';
+import { caption, headline, poster } from './common';
 
-/** Smooth vertical path through points with a Catmull-Rom spline. */
-function smooth(pts: [number, number][]): string {
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+const FULL: Record<string, string> = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/** "Claude won April and October. ChatGPT took the other ten." built from monthly_prompts. */
+export function loyaltySentence(gm: Record<string, number | null>, cm: Record<string, number | null>, gl: string, cl: string): string {
+  const g: string[] = [], c: string[] = [], tie: string[] = [];
+  for (const m of MONTHS) {
+    const a = gm[m], b = cm[m];
+    if (a === null || b === null) continue;
+    (a > b ? g : b > a ? c : tie).push(FULL[m]);
   }
-  return d;
+  if (!g.length && !c.length) return 'The months refused to pick a side.';
+  const [few, fewL, many, manyL] = c.length <= g.length ? [c, cl, g, gl] : [g, gl, c, cl];
+  const tieTxt = tie.length ? ` ${list(tie)} ${tie.length > 1 ? 'were ties' : 'was a tie'}.` : '';
+  if (!few.length) return `${manyL} won every month.${tieTxt}`;
+  if (few.length > 3) return `${manyL} won ${WORDS[many.length]} months. ${fewL} won ${WORDS[few.length]}.${tieTxt}`;
+  return `${fewL} won ${list(few)}. ${manyL} took the other ${WORDS[many.length]}.${tieTxt}`;
 }
 
 export const s04: SlideDef = {
-  id: '04', title: 'The Loyalty Crisis', duration: 5, inks: ['teal', 'orange', 'pink'],
+  id: '04', title: 'The Loyalty Crisis', duration: 6, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const W = 540, H = ctx.H, y0 = 110, y1 = H - 300, xMax = 486;
-    const gv = MONTHS.map((m) => g.monthly_prompts[m] ?? 0), cv = MONTHS.map((m) => c.monthly_prompts[m] ?? 0);
-    const max = Math.max(1, ...gv, ...cv);
-    const yAt = (i: number) => y0 + ((y1 - y0) * i) / (MONTHS.length - 1);
-    const xAt = (v: number) => (v / max) * xMax;
-    const area = (vals: number[]) => {
-      const pts = vals.map((v, i) => [xAt(v), yAt(i)] as [number, number]);
-      return `M0,${y0} L${smooth(pts).slice(1)} L0,${y1} Z`;
-    };
-    const chart = svg('svg', { cls: 's04-chart', width: W, height: H, viewBox: `0 0 ${W} ${H}`, anim: 'chart' },
-      svg('path', { d: area(gv), cls: 'ink ink--patchy c-teal rough-lg', fill: 'currentColor', anim: 'area-chatgpt' }),
-      svg('path', { d: area(cv), cls: 'ink ink--patchy c-orange rough-lg', fill: 'currentColor', anim: 'area-claude' }),
-    );
-    // Gridlines per month.
-    MONTHS.forEach((_, i) => chart.append(svg('line', { x1: 0, x2: W - 40, y1: yAt(i), y2: yAt(i), cls: 'ink c-black s04-grid', anim: `grid-${i + 1}` })));
-    // Crossovers: every lead change gets a pink ring.
-    let rings = 0;
-    for (let i = 0; i < MONTHS.length - 1; i++) {
-      const a = gv[i] - cv[i], b = gv[i + 1] - cv[i + 1];
-      if (a === 0 || b === 0 || Math.sign(a) === Math.sign(b)) continue;
-      const t = a / (a - b);
-      const y = yAt(i) + t * (yAt(i + 1) - yAt(i));
-      const x = xAt(gv[i] + t * (gv[i + 1] - gv[i]));
-      rings++;
-      chart.append(svg('circle', { cx: x, cy: y, r: 21, cls: 'ink c-pink rough', fill: 'none', stroke: 'currentColor', 'stroke-width': 4, anim: `ring-${rings}` }));
-    }
-    const months = h('ol', { cls: 's04-months mono c-black', anim: 'months' },
-      ...MONTHS.map((m, i) => h('li', { style: `top:${yAt(i) - 14}px`, anim: `month-${i + 1}` }, m)));
-    const [mg, mc] = monthsWon(ctx.data);
-    return slideEl(ctx,
-      chart,
-      months,
-      h('h2', { cls: 's04-head serif ink c-pink', anim: 'headline' }, ...lines(['The', 'allegiances', 'shifted.'], 'headline')),
-      h('dl', { cls: 's04-key mono c-black', anim: 'key' },
-        h('dt', {}, 'Prompts per month, Jan to Dec'),
-        h('dd', {}, tag('chatgpt', 'tag-chatgpt'), `${g.label}: ${numText(mg, false)} months won`),
-        h('dd', {}, tag('claude', 'tag-claude'), `${c.label}: ${numText(mc, false)} months won`),
-        h('dd', {}, h('i', { cls: 's04-ring-key ink c-pink' }), `${rings} lead changes`),
-        h('dd', {}, `Peak: ${g.busiest_month ?? '—'} / ${c.busiest_month ?? '—'}`)),
-      metaStrip(ctx, this, { style: 'left:22px;right:22px;bottom:14px', extra: ['Point round'] }),
-    );
+    return poster(ctx, {
+      top: [
+        wave(460, 70, 'black', { left: -30, top: 4 }, { amp: 18, waves: 2, stroke: 10, anim: 'wave-black' }),
+        wave(460, 70, 'pink', { left: -40, top: 8 }, { amp: 18, waves: 2, stroke: 14, phase: Math.PI, anim: 'wave-pink' }),
+      ],
+      bottom: [
+        htDisc(260, 'pink', { left: -40, top: 24 }, { cell: 8, inner: 1, outer: .5, anim: 'half-pink' }),
+        disc(200, 'black', { right: -50, top: 60 }, 'half-black'),
+        star(40, 'pink', { right: 120, top: 26 }, 15), star(26, 'black', { left: 200, top: 18 }, -8),
+      ],
+      content: [
+        headline(['The loyalty crisis']),
+        h('p', { cls: 'statement', anim: 'statement' }, loyaltySentence(g.monthly_prompts, c.monthly_prompts, g.label, c.label)),
+        caption('Allegiances: flexible.'),
+      ],
+    });
   },
 };

@@ -1,87 +1,29 @@
-/* Riso print rendering: paper, grain, multiplied ink layers, registration, density, rough edges. */
+/* Riso rendering for artwork bands only. Text never sits on texture. */
 
-/* Paper: fibrous texture + fine grain, multiplied over everything on the stage. */
+/* Uniform paper grain over the whole stage, well under 2% visible. */
 .paper-texture {
-  position: absolute; inset: 0; z-index: 50; pointer-events: none;
-  mix-blend-mode: multiply;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .99  0 0 0 0 .97  -1.1 0 0 0 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='540' height='540'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .14' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .42  -.7 0 0 0 .4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  background-size: 300px 300px, 540px 540px;
-  opacity: .55;
-}
-/* Speckle: tiny paper-white voids that riso leaves in solid ink. */
-.paper-speckle {
-  position: absolute; inset: 0; z-index: 51; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .94  0 0 0 0 .91  0 0 0 0 .86  0 0 0 9 -6.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
-  background-size: 260px 260px;
-  opacity: .7;
+  position: absolute; inset: 0; z-index: 50; pointer-events: none; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
 }
 
-/* Every ink layer prints by multiplying onto the paper and onto other inks. */
+/* Artwork bands: an isolated group, so overprints multiply with each other (lime x pink = red-orange)
+   but composite normally onto any background, black included. */
+.art { isolation: isolate; overflow: hidden; pointer-events: none; }
+.art > * { position: absolute; }
 .ink { mix-blend-mode: multiply; }
-
-/* Patchy ink density from a noise mask. */
 .ink--patchy {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.11' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.11' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
-  -webkit-mask-size: 420px 420px; mask-size: 420px 420px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 300px; mask-size: 300px;
 }
-
-/* Edge roughness through feDisplacementMap (filters live in the inline SVG defs). */
 .rough { filter: url(#rough); }
 .rough-lg { filter: url(#rough-lg); }
 
-/* Per-ink colors and registration offsets. Each slide sets --rx-INK and --ry-INK (1 to 3 px). */
-.c-teal   { color: var(--ink-teal);   --ink: var(--ink-teal);   translate: var(--rx-teal, 0px) var(--ry-teal, 0px); }
-.c-orange { color: var(--ink-orange); --ink: var(--ink-orange); translate: var(--rx-orange, 0px) var(--ry-orange, 0px); }
-.c-pink   { color: var(--ink-pink);   --ink: var(--ink-pink);   translate: var(--rx-pink, 0px) var(--ry-pink, 0px); }
-.c-blue   { color: var(--ink-blue);   --ink: var(--ink-blue);   translate: var(--rx-blue, 0px) var(--ry-blue, 0px); }
-.c-yellow { color: var(--ink-yellow); --ink: var(--ink-yellow); translate: var(--rx-yellow, 0px) var(--ry-yellow, 0px); }
-.c-purple { color: var(--ink-purple); --ink: var(--ink-purple); translate: var(--rx-purple, 0px) var(--ry-purple, 0px); }
-.c-green  { color: var(--ink-green);  --ink: var(--ink-green);  translate: var(--rx-green, 0px) var(--ry-green, 0px); }
-.c-red    { color: var(--ink-red);    --ink: var(--ink-red);    translate: var(--rx-red, 0px) var(--ry-red, 0px); }
-.c-black  { color: var(--ink-black);  --ink: var(--ink-black);  translate: var(--rx-black, 0px) var(--ry-black, 0px); }
-.c-paper  { color: var(--paper); }
-
-/* A flat ink block: background follows the layer's ink. */
+/* Ink colors with per-slide misregistration (1 to 3 px). */
+.c-lime  { color: var(--lime);  --ink: var(--lime);  translate: var(--rx-lime, 0px) var(--ry-lime, 0px); }
+.c-pink  { color: var(--pink);  --ink: var(--pink);  translate: var(--rx-pink, 0px) var(--ry-pink, 0px); }
+.c-black { color: var(--black); --ink: var(--black); translate: var(--rx-black, 0px) var(--ry-black, 0px); }
+.c-cream { color: var(--cream); --ink: var(--cream); translate: var(--rx-cream, 0px) var(--ry-cream, 0px); }
 .fill { background: var(--ink); }
-
-/* Halftone screen (CSS version) for flat tints; canvas halftones are used for silhouettes and ramps. */
-.screen {
-  background-image: radial-gradient(circle at center, var(--ink) 0 var(--dot, 34%), transparent calc(var(--dot, 34%) + 6%));
-  background-size: var(--cell, 6px) var(--cell, 6px);
-}
-
-/* Ink-as-mask illustration: line art becomes riso print in the layer's ink. */
-.ink-art {
-  background: var(--ink);
-  -webkit-mask-size: contain; mask-size: contain;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: center; mask-position: center;
-}
-
-/* Type */
-.mono {
-  font-family: var(--font-mono); font-weight: 500; text-transform: uppercase;
-  letter-spacing: var(--track-mono); font-size: var(--t-mono); line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-}
-.serif {
-  font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 1;
-  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
-}
-.grotesk {
-  font-family: var(--font-grotesk); font-weight: 400; text-transform: uppercase;
-  font-variant-numeric: tabular-nums; letter-spacing: -0.005em;
-}
-.italic { font-style: italic; }
-.line, .word { display: inline-block; }
-.line { display: block; white-space: nowrap; }
-.approx { font-size: .42em; vertical-align: .9em; margin-right: .04em; letter-spacing: 0; }
-
-/* Poster metadata strip */
-.meta-strip { position: absolute; display: flex; flex-wrap: wrap; gap: 2px 14px; z-index: 20; color: var(--ink-black); }
-.side-tag { display: inline-block; width: 10px; height: 10px; flex: none; position: relative; vertical-align: -1px; }
-.meta-strip.is-vertical { writing-mode: vertical-rl; }
-.meta-strip span { white-space: nowrap; }
+.ink-art { background: var(--ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }

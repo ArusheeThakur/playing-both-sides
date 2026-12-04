@@ -1,37 +1,33 @@
-// 01 Playing Both Sides: magazine cover. Inks teal, orange, pink.
+// 01 Playing Both Sides. Black.
 import type { SlideDef } from '../engine/reel';
-import { h, lines } from '../engine/dom';
-import { halftone } from '../engine/print';
-import { metaStrip, slideEl } from './common';
-import './s01.css';
+import { h } from '../engine/dom';
+import { disc, htDisc, star } from '../engine/art';
+import { caption, poster } from './common';
 
 export const s01: SlideDef = {
-  id: '01', title: 'Playing Both Sides', duration: 3, inks: ['teal', 'orange', 'pink'],
+  id: '01', title: 'Playing Both Sides', duration: 6, bg: 'black',
   build(ctx) {
     const d = ctx.data;
-    const words = d.title.split(/\s+/);
-    const [w1, w2, ...rest] = words.length >= 3 ? words : ['Playing', 'Both', 'Sides'];
-    const sun = halftone({
-      w: 520, h: 260, ink: 'pink', cell: 7, angle: 18, seed: 11, anim: 'sun',
-      draw: (g, w, hh) => {
-        const gr = g.createRadialGradient(w / 2, hh, 0, w / 2, hh, w / 2);
-        gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.62)'); gr.addColorStop(1, 'rgba(0,0,0,.28)');
-        g.fillStyle = gr; g.beginPath(); g.arc(w / 2, hh, w / 2, Math.PI, 0); g.fill();
-      },
+    const [w1, w2, ...rest] = d.title.split(/\s+/).length >= 3 ? d.title.split(/\s+/) : ['Playing', 'Both', 'Sides'];
+    return poster(ctx, {
+      top: [
+        disc(120, 'lime', { left: 'calc(50% - 110px)', top: 6 }, 'sun-lime'),
+        htDisc(120, 'pink', { left: 'calc(50% - 20px)', top: 6 }, { cell: 6, inner: 1, outer: .35, anim: 'sun-pink' }),
+        star(22, 'pink', { left: 30, top: 18 }, 12), star(16, 'lime', { right: 36, top: 34 }, -10),
+      ],
+      bottom: [
+        disc(260, 'pink', { left: -60, top: 30 }, 'disc-pink'),
+        disc(260, 'lime', { right: -70, top: 50 }, 'disc-lime'),
+        htDisc(150, 'lime', { left: 'calc(50% - 75px)', top: 14 }, { cell: 7, angle: 45, inner: .9, outer: .4, anim: 'disc-ht' }),
+      ],
+      content: [
+        h('h1', { cls: 'title', anim: 'title' },
+          h('span', { cls: 't-playing', anim: 'title-playing' }, w1),
+          h('span', { cls: 't-both', anim: 'title-both' }, w2),
+          h('span', { cls: 't-sides', anim: 'title-sides' }, rest.join(' '))),
+        caption('Two AIs. One questionable human.'),
+      ],
+      footer: h('p', { cls: 'footer', anim: 'disclosure' }, d.disclosure),
     });
-    sun.classList.add('s01-sun');
-    return slideEl(ctx,
-      sun,
-      h('h1', { cls: 's01-title', anim: 'title' },
-        h('span', { cls: 's01-playing serif ink ink--patchy c-teal', anim: 'title-playing' }, ...lines([w1], 'playing')),
-        h('span', { cls: 's01-both grotesk ink ink--patchy c-orange', anim: 'title-both' }, ...lines([w2], 'both')),
-        h('span', { cls: 's01-sides serif ink ink--patchy c-teal', anim: 'title-sides' }, ...lines([rest.join(' ')], 'sides')),
-      ),
-      h('p', { cls: 's01-kicker mono c-black', anim: 'kicker' }, `An unofficial ${d.year ?? ''} wrapped`.replace('  ', ' '), h('br'), 'ChatGPT vs Claude'),
-      h('p', { cls: 's01-tagline serif italic ink c-pink', anim: 'tagline' }, ...lines(['Two AIs.', 'One questionable', 'human.'], 'tagline')),
-      h('i', { cls: 's01-star ink c-pink grotesk', anim: 'star' }, '*'),
-      h('footer', { cls: 's01-disclosure mono', anim: 'disclosure' }, d.disclosure),
-      metaStrip(ctx, this, { style: 'right:12px;top:96px', vertical: true, extra: [`Issue ${d.year ?? ''}`] }),
-    );
   },
 };

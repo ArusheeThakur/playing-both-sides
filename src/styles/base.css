@@ -1,33 +1,67 @@
-html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; }
-body { -webkit-font-smoothing: antialiased; color: var(--ink-black); }
+html, body { margin: 0; height: 100%; background: var(--black); overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; }
 #app { position: fixed; inset: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
-/* The 9:16 stage, 540px wide in layout units, scaled by --scale. Height grows on tall phones (full bleed). */
-.stage {
-  position: absolute; left: 0; top: 0; width: 540px; height: var(--stage-h, 960px);
-  transform-origin: 0 0; overflow: hidden; background: var(--paper); isolation: isolate;
-}
+/* Stage: 390 layout px wide, 9:16 or taller (full bleed on tall phones). */
+.stage { position: absolute; left: 0; top: 0; width: 390px; height: var(--stage-h, 693px); transform-origin: 0 0; overflow: hidden; isolation: isolate; background: var(--black); }
+
+/* Slides and backgrounds */
 .slide { position: absolute; inset: 0; overflow: hidden; display: none; }
 .slide.is-active { display: block; }
-.slide > * { position: absolute; }
+.slide[data-bg='lime']  { background: var(--lime);  color: var(--black); }
+.slide[data-bg='pink']  { background: var(--pink);  color: var(--black); }
+.slide[data-bg='black'] { background: var(--black); color: var(--cream); }
+.slide[data-bg='cream'] { background: var(--cream); color: var(--black); }
+
+/* Zones: top band (art below the scoreboard), safe zone, bottom band. */
+.band { position: absolute; left: 0; right: 0; }
+.band--top { top: 64px; height: calc(20% - 64px); }
+.band--bottom { top: 80%; bottom: 0; }
+.safe {
+  position: absolute; top: 20%; height: 60%; left: var(--margin); right: var(--margin);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px;
+}
+.footer { position: absolute; left: var(--margin); right: var(--margin); bottom: 14px; margin: 0; text-align: center; }
+
+/* Type system */
+.headline { margin: 0; font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144; font-size: var(--t-head); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+.statement { margin: 0; font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 34px; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
+.caption { margin: 0; font-family: var(--font-serif); font-weight: 600; font-variation-settings: 'opsz' 24; font-size: var(--t-caption); line-height: 1.3; max-width: 330px; text-wrap: balance; }
+.label { margin: 0; font-family: var(--font-mono); font-weight: 500; font-size: var(--t-label); line-height: 1.35; letter-spacing: .12em; text-transform: uppercase; }
+.num { font-family: var(--font-grotesk); font-weight: 400; line-height: .9; font-variant-numeric: tabular-nums; letter-spacing: .005em; }
+.approx { font-size: .5em; vertical-align: .75em; margin-right: .04em; }
+.line { display: block; }
+.word { display: inline; }
+
+/* AI chips: color plus a ring in the text color, always next to the AI's name. */
+.chip { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; vertical-align: -1px; margin-right: 7px; }
+.chip--chatgpt { background: var(--lime); }
+.chip--claude { background: var(--pink); }
+
+/* Side colors for display type: lime/pink on black; pink display on cream for Claude; black elsewhere. */
+.slide[data-bg='black'] .side-chatgpt { color: var(--lime); }
+.slide[data-bg='black'] .side-claude { color: var(--pink); }
+.slide[data-bg='cream'] .side-claude.is-display { color: var(--pink); }
 
 /* Progress bars */
-.progress { position: absolute; z-index: 60; top: 10px; left: 14px; right: 14px; display: flex; gap: 4px; pointer-events: none; }
-.progress i { flex: 1; height: 2px; background: color-mix(in srgb, var(--ink-black) 22%, transparent); position: relative; overflow: hidden; }
-.progress b { position: absolute; inset: 0; background: var(--ink-black); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.progress { position: absolute; z-index: 60; top: 8px; left: 12px; right: 12px; display: flex; gap: 3px; pointer-events: none; }
+.progress i { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 28%, transparent); position: relative; overflow: hidden; }
+.progress b { position: absolute; inset: 0; background: currentColor; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.stage[data-bg='black'] .progress, .stage[data-bg='black'] .scoreboard { color: var(--cream); }
+.stage:not([data-bg='black']) .progress, .stage:not([data-bg='black']) .scoreboard { color: var(--black); }
 
-/* UI hints (hidden in record mode) */
-.hint { position: absolute; z-index: 70; font-size: var(--t-micro); }
-.pause-flag { right: 14px; top: 64px; padding: 3px 6px; background: var(--ink-black); color: var(--paper); display: none; }
-.is-paused .pause-flag { display: block; }
-.is-record .hint, .is-record .ui-only { display: none !important; }
+/* Hints and UI hidden in record mode */
+.is-record .ui-only { display: none !important; }
 .is-record .stage { cursor: none; }
 
-/* Blur toggles */
-.blurrable { cursor: pointer; transition: filter .25s; }
-.blurrable[data-blurred='true'] .blur-target { filter: blur(9px); }
-.blur-tag { pointer-events: none; }
-.blurrable[data-blurred='false'] .blur-tag--hidden { display: none; }
-.blurrable[data-blurred='true'] .blur-tag--shown { display: none; }
+/* Focus */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
-@media (prefers-reduced-motion: reduce) { .blurrable { transition: none; } }
+/* Blur toggles (quote buttons) */
+.quote-btn { all: unset; display: block; cursor: pointer; border-radius: 2px; }
+.quote-btn .blur-target { transition: filter .25s; }
+.quote-btn[aria-pressed='true'] .blur-target { filter: blur(10px); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .quote-btn .blur-target { transition: none; } }

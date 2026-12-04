@@ -1,8 +1,8 @@
-// The 9:16 stage. Layout is 540px wide. On a viewport taller than 9:16 (phones) the stage grows taller to fill it
-// (full bleed); otherwise it stays 540x960 and is centered and scaled to the viewport height.
-export const STAGE_W = 540;
-export const BASE_H = 960;
-const MAX_H = 1240;
+// The 9:16 stage. Layout is 390px wide. On a viewport taller than 9:16 (phones) the stage grows taller to fill it
+// (full bleed); otherwise it is 390x693, centered and scaled to the viewport height.
+export const STAGE_W = 390;
+export const BASE_H = 693;
+const MAX_H = 900;
 
 export function fitStage(stage: HTMLElement): { H: number; scale: number } {
   const vw = window.innerWidth, vh = window.innerHeight;

@@ -1,64 +1,44 @@
-// 02 First Words: cold open. Pink field, blue type, black rules.
+// 02 First Words. Cream.
 import type { SlideDef } from '../engine/reel';
-import { blurrable } from '../engine/reel';
-import { h, lines } from '../engine/dom';
-import { halftone } from '../engine/print';
-import { handoffCopy } from '../data/copy';
-import { formatDate, metaStrip, slideEl, tag } from './common';
-import './s02.css';
+import { quoteToggle } from '../engine/reel';
+import { h } from '../engine/dom';
+import { ht, htDisc, disc } from '../engine/art';
+import { formatDate, headline, poster, sideLabel, type Side } from './common';
 
-/** Break a sentence into lines of at most `max` characters. */
-export function wrap(text: string, max: number): string[] {
-  const out: string[] = [];
-  let cur = '';
-  for (const w of text.split(/\s+/)) {
-    if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w;
-  }
-  if (cur) out.push(cur);
-  return out;
-}
+const bubble = (x: CanvasRenderingContext2D, w: number, hh: number, flip = false) => {
+  x.fillStyle = 'rgba(0,0,0,.85)';
+  x.beginPath(); x.ellipse(w / 2, hh * 0.42, w * 0.46, hh * 0.38, 0, 0, Math.PI * 2); x.fill();
+  const tx = flip ? w * 0.7 : w * 0.3;
+  x.beginPath(); x.moveTo(tx - 14, hh * 0.7); x.lineTo(flip ? tx + 26 : tx - 26, hh); x.lineTo(tx + 14, hh * 0.72); x.fill();
+};
 
 export const s02: SlideDef = {
-  id: '02', title: 'First Words', duration: 3, inks: ['pink', 'blue', 'black'],
+  id: '02', title: 'First Words', duration: 6, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const flavor = handoffCopy('First Words');
-    const gText = g.first_words.text ?? g.first_words.fallback_copy ?? 'Hello? Is this thing on?';
-    const cText = c.first_words.text ?? c.first_words.fallback_copy ?? 'The first message is lost to history.';
-    // The bubble fills the space between the flavor caption and the bottom stamp.
-    const bh = Math.max(220, Math.min(520, ctx.H - (0.05 * ctx.H + 58 + 249 + 96) - 250));
-    const bubble = halftone({
-      w: 560, h: bh, ink: 'blue', cell: 8, angle: 30, seed: 2, anim: 'bubble',
-      draw: (x, w, hh) => {
-        const ry = hh * 0.36, cy = ry + 6;
-        const gr = x.createRadialGradient(w * 0.42, cy, 10, w / 2, cy, w * 0.55);
-        gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,.18)');
-        x.fillStyle = gr;
-        x.beginPath(); x.ellipse(w / 2, cy, w * 0.48, ry, -0.06, 0, Math.PI * 2); x.fill();
-        x.beginPath(); x.moveTo(w * 0.27, cy + ry * 0.7); x.lineTo(w * 0.14, hh - 4); x.lineTo(w * 0.45, cy + ry * 0.85); x.closePath(); x.fill();
-      },
+    const q = (id: Side, p: typeof g) => {
+      const text = p.first_words.text ? `“${p.first_words.text}”` : p.first_words.fallback_copy ?? 'Lost to history.';
+      const when = formatDate(p.first_words.date);
+      return h('div', { cls: 'quote-block', anim: `quote-${id}` },
+        quoteToggle(h('p', { cls: 'quote blur-target', anim: `quote-${id}-text` }, text), p.first_words.blur, `First words to ${p.label}`),
+        sideLabel(id, `To ${p.label}${when ? ` · ${when}` : ''}`));
+    };
+    return poster(ctx, {
+      top: [
+        ht(120, 80, 'lime', { left: 40, top: 4 }, (x, w, hh) => bubble(x, w, hh), { cell: 5, anim: 'bubble-lime' }),
+        ht(120, 80, 'pink', { left: 110, top: 10 }, (x, w, hh) => bubble(x, w, hh, true), { cell: 5, angle: 60, anim: 'bubble-pink' }),
+        disc(18, 'pink', { right: 60, top: 20 }), disc(10, 'lime', { right: 40, top: 46 }),
+      ],
+      bottom: [
+        ht(300, 190, 'pink', { left: -40, top: 20 }, (x, w, hh) => bubble(x, w, hh), { cell: 8, angle: 30, anim: 'bubble-big-pink' }),
+        htDisc(220, 'lime', { right: -50, top: 40 }, { cell: 8, inner: 1, outer: .6, anim: 'bubble-big-lime' }),
+      ],
+      content: [
+        headline(['First words']),
+        q('chatgpt', g),
+        q('claude', c),
+        h('p', { cls: 'label hint ui-only' }, 'Tap a quote to blur it'),
+      ],
     });
-    bubble.classList.add('s02-bubble');
-
-    const quote = (id: 'chatgpt' | 'claude', text: string, isFallback: boolean, cls: string, max: number, blur: boolean) =>
-      blurrable(h('figure', { cls: `s02-quote ${cls}`, anim: `quote-${id}` },
-        h('blockquote', { cls: 'serif ink c-blue blur-target', anim: `quote-${id}-text` }, ...lines(wrap(isFallback ? text : `“${text}”`, max), `quote-${id}`)),
-      ), blur);
-
-    return slideEl(ctx,
-      h('div', { cls: 's02-field ink ink--patchy fill c-pink rough-lg', anim: 'field-pink' }),
-      bubble,
-      quote('chatgpt', gText, !g.first_words.text, 's02-quote--top', 12, g.first_words.blur),
-      h('div', { cls: 's02-stamp s02-stamp--top mono c-black', anim: 'date-chatgpt' }, tag('chatgpt', 'tag-chatgpt'),
-        `First words to ${g.label}`, h('b', {}, formatDate(g.first_words.date)), g.first_words.paraphrase ? 'Paraphrased' : ''),
-      h('hr', { cls: 's02-rule s02-rule--1 ink c-black', anim: 'rule-1' }),
-      h('p', { cls: 's02-flavor mono c-black', anim: 'flavor' }, flavor.body ?? 'Every year starts with a first message.'),
-      h('hr', { cls: 's02-rule s02-rule--2 ink c-black', anim: 'rule-2' }),
-      h('div', { cls: 's02-stamp s02-stamp--bottom mono c-black', anim: 'date-claude' }, tag('claude', 'tag-claude'),
-        `First words to ${c.label}`, h('b', {}, formatDate(c.first_words.date)), c.first_words.text ? (c.first_words.paraphrase ? 'Paraphrased' : '') : 'From memory'),
-      quote('claude', cText, !c.first_words.text, 's02-quote--bottom', 13, c.first_words.blur),
-      h('span', { cls: 'hint mono ui-only s02-hint' }, 'Tap a quote to blur it'),
-      metaStrip(ctx, this, { style: 'left:20px;right:20px;top:76px', extra: ['A cold open'] }),
-    );
   },
 };

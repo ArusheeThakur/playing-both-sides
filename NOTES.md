@@ -53,3 +53,31 @@ Built: all 13 slides as static posters, reel engine, scoreboard, share card, rec
 - Long press to save a single slide (optional, SPEC section 9) not built.
 - Ink edge roughness uses SVG filters on large layers; fine for static, may need cost checks once stage 2 animates them.
 - The scoreboard stamp and all "beats" are static; motion is stage 2.
+
+## Design reset v2: Electric Pop, Wrapped layout
+Replaces the Stage 1 riso look. SPEC.md sections 3 and 5 are rewritten; section 6 opens with the motion plan (not built). Stage 1 decisions above about inks, paper tickets, tags and the slide 13 preview no longer apply.
+
+### Decisions
+- Palette tokens only: lime #D0FF00 (ChatGPT), pink #FF38A8 (Claude), black #171717, cream #FFF8EC, plus --both #D03800 (lime multiplied by pink). Every side color is paired with the AI's name in text.
+- Stage is now 390 layout px wide (9:16 base 390x693, grows to fill taller phones, cap 900). Zones: top band 0 to 20%, safe zone 20 to 80% (solid bg, centered column, 28px margins), bottom band 80 to 100%.
+- Art bands use `isolation: isolate` so inks multiply into each other (lime over pink gives the red-orange) without multiplying into a black background.
+- Grain overlay is about 2% effective opacity.
+- Scoreboard sits in the top band: names spelled out in 12px mono, Anton numerals 26px, aria-live announcements, a visible pause button that reads "Paused" when paused.
+- Text colors follow the rules in SPEC 3: black on lime, pink and cream; lime, pink or cream on black; pink on cream only for display type at 32px or larger.
+- Backgrounds rotate black, cream, black, lime, black, pink, cream, lime, black, pink, cream, lime, black. No neighbors match.
+- Durations 5 to 7 s, about 76 s total.
+- Slide 01 disclosure footer runs to three 12px lines; it is the one exception to "one footer line", since the disclosure must appear in full.
+- Slide 11 has no headline: the two quotes are 24 words of user data, so the side labels ("You really typed this to ChatGPT/Claude") carry the framing to stay under 25 words.
+- Slides 05 and 08 drop per-stat labels and explain the numbers in the caption, to keep the duo on one line at 390.
+- Slide 13 no longer shows a share card preview; Save card still downloads the 1080x1350 card. The card is redrawn in the new palette.
+- `src/data/copy.ts` (handoff flavor lookup) was removed because no slide uses it now. `handoff-public.json` and its extract script stay for later.
+- Favicon redrawn in lime, pink and the overprint color.
+
+### Tested
+- A rules checker (Playwright, scratchpad) screenshots every slide at 390x844 and 1080x1920 and checks font floors (16px text, 12px labels), 24px side margins, safe-zone bounds, text overlap, WCAG contrast against the nearest opaque background, band bounds and word count. 0 failures at both sizes after fixes. Contact sheets reviewed by eye.
+- Interactions: arrows, taps, space, hold to pause, pause button, quote buttons (aria-pressed, Enter on a focused button toggles without navigating), Replay, Save download. No console errors.
+- Record mode at 1080x1920: slide changes match durations, no UI hints visible.
+
+### Known issues / open
+- Offline service worker and long-press save are still open (see Stage 1).
+- Motion is stage 2.

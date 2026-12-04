@@ -1,46 +1,51 @@
-// Scoreboard strip: two pasted paper tickets, ChatGPT (teal) left, Claude (orange) right.
-// Static stamp state in stage 1: the side that won this slide's round gets a pink ink ring and "+1".
+// Scoreboard in the top band: "ChatGPT" and "Claude" spelled out, numerals 26px, a pause/play button in the middle.
+// Score changes are announced through an aria-live region.
 import type { Round, Score } from '../data/score';
-import { h, svg } from './dom';
+import { h } from './dom';
 
-export function tally(n: number, ink: string, anim: string): SVGElement {
-  const groups = Math.ceil(n / 5);
-  const w = Math.max(1, groups) * 26;
-  const s = svg('svg', { width: w, height: 22, viewBox: `0 0 ${w} 22`, cls: `tally ink c-${ink} rough`, anim });
-  for (let i = 0; i < n; i++) {
-    const g = Math.floor(i / 5), k = i % 5, x0 = g * 26 + 2;
-    if (k < 4) s.append(svg('line', { x1: x0 + k * 5, y1: 3 + (k % 2), x2: x0 + k * 5 + 0.6, y2: 19 - (k % 2), stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
-    else s.append(svg('line', { x1: x0 - 3, y1: 15, x2: x0 + 19, y2: 6, stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' }));
-  }
-  return s;
-}
+type Side = 'chatgpt' | 'claude';
 
 export class Scoreboard {
   el: HTMLElement;
-  private sides: Record<'chatgpt' | 'claude', { score: HTMLElement; tally: HTMLElement; stamp: HTMLElement; ticket: HTMLElement }>;
+  pauseBtn: HTMLButtonElement;
+  private score: Record<Side, HTMLElement>;
+  private plus: Record<Side, HTMLElement>;
+  private live: HTMLElement;
+  private last = '';
 
-  constructor(labels: { chatgpt: string; claude: string }) {
-    const side = (id: 'chatgpt' | 'claude', ink: string) => {
-      const score = h('span', { cls: `sb-score grotesk ink c-${ink}`, anim: `score-${id}` }, '0');
-      const tallyWrap = h('span', { cls: 'sb-tally' });
-      const stamp = h('span', { cls: 'sb-stamp ink c-pink', anim: `stamp-${id}` }, h('i', { cls: 'sb-ring rough' }), h('b', { cls: 'mono' }, '+1'));
-      const ticket = h('div', { cls: `sb-ticket sb-ticket--${id}`, anim: `ticket-${id}` },
-        h('span', { cls: `sb-label mono ink c-${ink}` }, labels[id]), score, tallyWrap, stamp);
-      return { score, tally: tallyWrap, stamp, ticket };
+  constructor(private labels: Record<Side, string>) {
+    const side = (id: Side) => {
+      const score = h('span', { cls: 'sb-score', anim: `score-${id}` }, '0');
+      const plus = h('span', { cls: 'sb-plus', anim: `plus-${id}`, 'aria-hidden': 'true' }, '+1');
+      const el = h('div', { cls: `sb-side sb-side--${id}`, anim: `ticket-${id}` },
+        h('span', { cls: 'sb-name' }, h('i', { cls: `chip chip--${id}`, 'aria-hidden': 'true' }), labels[id]),
+        h('span', { cls: 'sb-row' }, score, plus));
+      return { el, score, plus };
     };
-    this.sides = { chatgpt: side('chatgpt', 'teal'), claude: side('claude', 'orange') };
-    this.el = h('div', { cls: 'scoreboard', anim: 'scoreboard' },
-      this.sides.chatgpt.ticket, h('span', { cls: 'sb-vs serif italic', anim: 'score-vs' }, 'vs'), this.sides.claude.ticket);
+    const g = side('chatgpt'), c = side('claude');
+    this.score = { chatgpt: g.score, claude: c.score };
+    this.plus = { chatgpt: g.plus, claude: c.plus };
+    this.pauseBtn = h('button', { cls: 'sb-pause ui-only', type: 'button', 'aria-label': 'Pause', 'data-interactive': '' },
+      h('span', { cls: 'sb-pause-icon', 'aria-hidden': 'true' }), h('span', { cls: 'sb-pause-label' }, 'Pause')) as HTMLButtonElement;
+    this.live = h('p', { cls: 'sr-only', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    this.el = h('div', { cls: 'scoreboard', anim: 'scoreboard', role: 'group', 'aria-label': 'Scoreboard' }, g.el, this.pauseBtn, c.el, this.live);
   }
 
   set(score: Score, round?: Round) {
     for (const id of ['chatgpt', 'claude'] as const) {
-      const s = this.sides[id];
-      s.score.textContent = String(score[id]);
-      s.tally.replaceChildren(tally(score[id], id === 'chatgpt' ? 'teal' : 'orange', `tally-${id}`));
+      this.score[id].textContent = String(score[id]);
       const won = !!round && (round.winner === id || round.winner === 'tie');
-      s.stamp.style.display = won ? '' : 'none';
+      this.plus[id].style.visibility = won ? 'visible' : 'hidden';
     }
+    const msg = round && round.winner
+      ? `${round.winner === 'tie' ? 'Tie, a point each' : `Point to ${this.labels[round.winner]}`}. ${this.labels.chatgpt} ${score.chatgpt}, ${this.labels.claude} ${score.claude}.`
+      : `${this.labels.chatgpt} ${score.chatgpt}, ${this.labels.claude} ${score.claude}.`;
+    if (msg !== this.last) { this.live.textContent = msg; this.last = msg; }
+  }
+
+  setPaused(p: boolean) {
+    this.pauseBtn.setAttribute('aria-label', p ? 'Play' : 'Pause');
+    this.pauseBtn.querySelector('.sb-pause-label')!.textContent = p ? 'Paused' : 'Pause';
   }
 
   show(visible: boolean) { this.el.style.display = visible ? '' : 'none'; }

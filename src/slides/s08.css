@@ -1,7 +1,0 @@
-.s08 .s08-tower { list-style: none; margin: 0; padding: 0; inset: 0; }
-.s08 .s08-file { position: absolute; right: 20px; line-height: .74; text-transform: none; white-space: nowrap; letter-spacing: -0.01em; }
-.s08 .s08-rates { left: 22px; top: 126px; display: grid; gap: 10px; text-align: left; background: var(--paper); padding: 8px 10px; }
-.s08 .s08-rates-head { margin: 0; border-bottom: 1.5px solid var(--ink-black); padding-bottom: 4px; }
-.s08 .s08-rate { display: grid; }
-.s08 .s08-rate b { font-size: 44px; line-height: .9; letter-spacing: -0.03em; }
-.s08 .s08-line { left: 22px; top: 336px; margin: 0; font-size: 30px; line-height: 1; text-align: left; }

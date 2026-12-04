@@ -1,0 +1,33 @@
+/* Slide-level type pieces shared by several slides. */
+.duo { display: flex; align-items: center; justify-content: center; width: 100%; }
+.duo--row { gap: 18px; }
+.duo--row .stat { flex: 1; min-width: 0; }
+.duo--stack { flex-direction: column; gap: 6px; }
+.stat { display: grid; justify-items: center; gap: 8px; }
+.stat-num { font-size: var(--num); }
+.duo-vs { font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: 22px; line-height: 1; }
+.num-suffix { font-size: .7em; }
+
+.quote { margin: 0; font-family: var(--font-serif); font-weight: 800; font-variation-settings: 'opsz' 72; font-size: 28px; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.quote-block { display: grid; gap: 10px; justify-items: center; }
+.hint { opacity: .8; }
+
+.role { display: grid; gap: 8px; justify-items: center; }
+.role-title { margin: 0; font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 34px; line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
+
+.s01 .title { margin: 0; display: grid; justify-items: center; line-height: .86; }
+.s01 .t-playing { font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 84px; letter-spacing: -0.03em; color: var(--lime); }
+.s01 .t-both { font-family: var(--font-grotesk); font-size: 104px; text-transform: uppercase; color: var(--pink); line-height: .95; }
+.s01 .t-sides { font-family: var(--font-serif); font-style: italic; font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 84px; letter-spacing: -0.03em; color: var(--cream); }
+.s01 .footer { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: var(--cream); }
+.s01 .band--bottom { bottom: 64px; }
+
+.s09 .hero-num, .s10 .hero-num { font-size: 150px; }
+.s09 .hero-num { color: var(--lime); }
+.s13 .actions { position: absolute; left: var(--margin); right: var(--margin); bottom: 28px; display: flex; gap: 12px; justify-content: center; }
+.s13 .btn { all: unset; cursor: pointer; font-family: var(--font-mono); font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+  padding: 13px 18px; border-radius: 3px; background: var(--cream); color: var(--black); }
+.s13 .btn--ghost { background: var(--black); color: var(--cream); box-shadow: inset 0 0 0 2px var(--cream); }
+.s13 .btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.s13 .band--bottom { bottom: 0; }
+.s13 .verdict { margin: 0; font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 36px; line-height: 1.02; color: var(--cream); text-wrap: balance; }

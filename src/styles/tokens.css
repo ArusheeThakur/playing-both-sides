@@ -1,29 +1,17 @@
 :root {
-  /* Ink palette (SPEC section 3) */
-  --paper: #EFE9DC;
-  --ink-teal: #0C8F8B;
-  --ink-orange: #FF6A3D;
-  --ink-pink: #FF48B0;
-  --ink-blue: #2F55D4;
-  --ink-yellow: #FFC72C;
-  --ink-purple: #8E6BD8;
-  --ink-green: #2FB35A;
-  --ink-red: #E8412B;
-  --ink-black: #1B1B1F;
+  /* Electric Pop palette (SPEC section 3, design reset v2) */
+  --lime: #D0FF00;   /* ChatGPT */
+  --pink: #FF38A8;   /* Claude */
+  --black: #171717;
+  --cream: #FFF8EC;
+  --both: #D03800;   /* lime x pink multiply: artwork only */
 
-  /* Type */
   --font-grotesk: 'Anton', 'Archivo Narrow', Impact, sans-serif;
-  --font-serif: 'Fraunces', 'DM Serif Display', Georgia, serif;
+  --font-serif: 'Fraunces', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* Type scale for the 540px-wide stage */
-  --t-micro: 8px;
-  --t-mono: 9.5px;
-  --t-small: 13px;
-  --t-body: 17px;
-  --t-head: 44px;
-  --t-display: 120px;
-  --t-mega: 300px;
-
-  --track-mono: 0.16em;
+  --margin: 28px;
+  --t-label: 12px;
+  --t-caption: 20px;
+  --t-head: 40px;
 }

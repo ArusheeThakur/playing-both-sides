@@ -1,11 +1,11 @@
 // Print helpers: SVG filter defs, seeded registration offsets, canvas halftone screens.
 import { h } from './dom';
 
-export type Ink = 'teal' | 'orange' | 'pink' | 'blue' | 'yellow' | 'purple' | 'green' | 'red' | 'black';
-export const INK_NAMES: Ink[] = ['teal', 'orange', 'pink', 'blue', 'yellow', 'purple', 'green', 'red', 'black'];
+export type Ink = 'lime' | 'pink' | 'black' | 'cream';
+export const INK_NAMES: Ink[] = ['lime', 'pink', 'black', 'cream'];
 
 export function inkHex(ink: Ink): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(`--ink-${ink}`).trim() || '#000';
+  return getComputedStyle(document.documentElement).getPropertyValue(`--${ink}`).trim() || '#000';
 }
 
 export function rng(seed: number) {
@@ -90,9 +90,10 @@ export function halftone(o: HalftoneOpts): HTMLCanvasElement {
   }
   out.style.width = `${w}px`; out.style.height = `${hh}px`;
   out.className = `ink c-${o.ink} ${o.cls ?? ''}`.trim();
+  out.setAttribute('aria-hidden', 'true');
   if (o.anim) out.dataset.anim = o.anim;
   return out;
 }
 
-/** Paper texture + speckle overlay, added once per stage. */
-export const paperLayers = () => [h('div', { cls: 'paper-texture', 'aria-hidden': 'true' }), h('div', { cls: 'paper-speckle', 'aria-hidden': 'true' })];
+/** Uniform paper grain, added once per stage. */
+export const paperLayers = () => [h('div', { cls: 'paper-texture', 'aria-hidden': 'true' })];
