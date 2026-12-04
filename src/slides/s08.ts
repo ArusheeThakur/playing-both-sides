@@ -1,23 +1,34 @@
-// 08 Final_Final_v27. Lime.
+// 09 The Cheating Receipts. Black.
 import type { SlideDef } from '../engine/reel';
-import { h } from '../engine/dom';
-import { htDisc, rect } from '../engine/art';
-import { caption, duo, poster, stat } from './common';
+import { h, num } from '../engine/dom';
+import { ht, rect, ring } from '../engine/art';
+import { caption, headline, poster } from './common';
 
-export const s08: SlideDef = {
-  id: '08', title: 'Final_Final_v27', duration: 6, bg: 'lime',
+export const s09: SlideDef = {
+  id: '09', title: 'The Cheating Receipts', duration: 5, bg: 'black',
   build(ctx) {
-    const { chatgpt: g, claude: c } = ctx.data.platforms;
-    // Files piling up: a growing staircase of pages, pink over black outlines.
-    const pages = Array.from({ length: 9 }, (_, i) => rect(40 + i * 3, 26 + i * 13, i % 2 ? 'pink' : 'black', { left: 6 + i * 42, bottom: -4 }, `page-${i + 1}`, `rotate:${(i % 3) - 1}deg`));
-    const doc = (left: number, rot: number, ink: 'pink' | 'black') => rect(46, 58, ink, { left, top: 8 }, undefined, `rotate:${rot}deg;clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%)`);
+    const { shared: s, platforms: { chatgpt: g, claude: c } } = ctx.data;
+    const approx = g.approximate || c.approximate;
+    const fastest = s.fastest_switch_seconds;
+    const barcode = Array.from({ length: 30 }, (_, i) => rect(2 + ((i * 7) % 4), 70, 'cream', { left: 40 + i * 8, top: 40 }));
     return poster(ctx, {
-      top: [doc(40, -8, 'pink'), doc(70, 4, 'black'), doc(282, 6, 'pink'), doc(310, -5, 'black'), htDisc(70, 'pink', { left: 'calc(50% - 35px)', top: 4 }, { cell: 5 })],
-      bottom: pages,
+      top: [
+        ht(390, 70, 'cream', { left: 0, top: 0 }, (x, w, hh) => {
+          // A torn receipt edge.
+          x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.moveTo(60, 0); x.lineTo(330, 0);
+          for (let px = 330; px >= 60; px -= 15) x.lineTo(px, hh - (px % 30 ? 0 : 12));
+          x.fill();
+        }, { cell: 4, anim: 'receipt' }),
+      ],
+      bottom: [
+        ...barcode,
+        ring(120, 'pink', { right: 26, top: 14 }, 6, 'stamp-outer'), ring(98, 'pink', { right: 37, top: 25 }, 3, 'stamp-inner'),
+        ht(120, 120, 'lime', { right: 26, top: 14 }, (x) => { x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.arc(60, 60, 44, 0, Math.PI * 2); x.fill(); }, { cell: 5 }),
+      ],
       content: [
-        h('h2', { cls: 'headline', anim: 'headline', style: 'font-family:var(--font-grotesk);font-weight:400;font-size:54px;letter-spacing:0' }, 'final_final_v27'),
-        duo(stat('chatgpt', g, g.feedback.revision_rate_percent, '', { digits: 2, suffix: '%' }), stat('claude', c, c.feedback.revision_rate_percent, '', { digits: 2, suffix: '%' }), 'row', 58),
-        caption('Revision rates. You and the word “final” have a complicated relationship.'),
+        headline(['The cheating receipts']),
+        h('div', { cls: 'stat', anim: 'switches' }, num(s.same_hour_switches, approx, { anim: 'num-switches', cls: 'hero-num' }), h('p', { cls: 'label' }, 'Same-hour switches')),
+        caption(fastest === null ? 'Receipt pending.' : `Fastest switch: ${approx ? '~' : ''}${Math.round(fastest)} seconds.`),
       ],
     });
   },

@@ -1,34 +1,27 @@
-// 09 The Cheating Receipts. Black.
+// 10 The AI Rebound. Pink.
 import type { SlideDef } from '../engine/reel';
 import { h, num } from '../engine/dom';
-import { ht, rect, ring } from '../engine/art';
+import { disc, htDisc } from '../engine/art';
 import { caption, headline, poster } from './common';
 
-export const s09: SlideDef = {
-  id: '09', title: 'The Cheating Receipts', duration: 5, bg: 'black',
+export const s10: SlideDef = {
+  id: '10', title: 'The AI Rebound', duration: 6, bg: 'pink',
   build(ctx) {
     const { shared: s, platforms: { chatgpt: g, claude: c } } = ctx.data;
     const approx = g.approximate || c.approximate;
-    const fastest = s.fastest_switch_seconds;
-    const barcode = Array.from({ length: 30 }, (_, i) => rect(2 + ((i * 7) % 4), 70, 'cream', { left: 40 + i * 8, top: 40 }));
+    const topics = s.overlap_topics;
     return poster(ctx, {
-      top: [
-        ht(390, 70, 'cream', { left: 0, top: 0 }, (x, w, hh) => {
-          // A torn receipt edge.
-          x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.moveTo(60, 0); x.lineTo(330, 0);
-          for (let px = 330; px >= 60; px -= 15) x.lineTo(px, hh - (px % 30 ? 0 : 12));
-          x.fill();
-        }, { cell: 4, anim: 'receipt' }),
-      ],
+      top: [disc(70, 'lime', { left: 30, top: 6 }, 'venn-a'), disc(70, 'black', { left: 72, top: 6 }, 'venn-b'),
+        disc(46, 'cream', { right: 40, top: 20 }), htDisc(60, 'lime', { right: 70, top: 4 }, { cell: 5 })],
       bottom: [
-        ...barcode,
-        ring(120, 'pink', { right: 26, top: 14 }, 6, 'stamp-outer'), ring(98, 'pink', { right: 37, top: 25 }, 3, 'stamp-inner'),
-        ht(120, 120, 'lime', { right: 26, top: 14 }, (x) => { x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.arc(60, 60, 44, 0, Math.PI * 2); x.fill(); }, { cell: 5 }),
+        disc(250, 'lime', { left: -10, top: 26 }, 'venn-lime'),
+        htDisc(250, 'black', { left: 130, top: 26 }, { cell: 8, inner: .9, outer: .5, anim: 'venn-black' }),
       ],
       content: [
-        headline(['The cheating receipts']),
-        h('div', { cls: 'stat', anim: 'switches' }, num(s.same_hour_switches, approx, { anim: 'num-switches', cls: 'hero-num' }), h('p', { cls: 'label' }, 'Same-hour switches')),
-        caption(fastest === null ? 'Receipt pending.' : `Fastest switch: ${approx ? '~' : ''}${Math.round(fastest)} seconds.`),
+        headline(['The AI rebound']),
+        h('div', { cls: 'stat', anim: 'second-opinions' }, num(s.second_opinions, approx, { anim: 'num-second', cls: 'hero-num' }), h('p', { cls: 'label' }, 'Second opinions')),
+        topics.length ? h('div', { cls: 'role', anim: 'topics' }, h('p', { cls: 'label' }, `Taken to ${g.label} and ${c.label}`), h('p', { cls: 'caption', style: 'font-weight:800' }, topics.join(' · '))) : null,
+        caption('The first opinion wasn’t enough.'),
       ],
     });
   },

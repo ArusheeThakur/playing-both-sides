@@ -1,32 +1,23 @@
-// 07 Two Different Personalities. Cream.
+// 08 Final_Final_v27. Lime.
 import type { SlideDef } from '../engine/reel';
-import { h, numText } from '../engine/dom';
-import { disc, htDisc, wave } from '../engine/art';
-import { caption, headline, poster, sideLabel } from './common';
+import { h } from '../engine/dom';
+import { htDisc, rect } from '../engine/art';
+import { caption, duo, poster, stat } from './common';
 
-export const s07: SlideDef = {
-  id: '07', title: 'Two Different Personalities', duration: 6, bg: 'cream',
+export const s08: SlideDef = {
+  id: '08', title: 'Final_Final_v27', duration: 6, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const pg = g.feedback.politeness_rate_percent, pc = c.feedback.politeness_rate_percent;
-    const more = pg === null || pc === null ? null : pg > pc ? g.label : pc > pg ? c.label : null;
-    const politeness = more
-      ? `${more} got slightly more pleases: ${numText(pg, g.approximate, 2, '%')} vs ${numText(pc, c.approximate, 2, '%')}.`
-      : 'Equally polite to both. Suspicious.';
+    // Files piling up: a growing staircase of pages, pink over black outlines.
+    const pages = Array.from({ length: 9 }, (_, i) => rect(40 + i * 3, 26 + i * 13, i % 2 ? 'pink' : 'black', { left: 6 + i * 42, bottom: -4 }, `page-${i + 1}`, `rotate:${(i % 3) - 1}deg`));
+    const doc = (left: number, rot: number, ink: 'pink' | 'black') => rect(46, 58, ink, { left, top: 8 }, undefined, `rotate:${rot}deg;clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%)`);
     return poster(ctx, {
-      top: [
-        disc(110, 'lime', { left: -20, top: 0 }, 'blob-lime'), disc(110, 'pink', { left: 50, top: 16 }, 'blob-pink'),
-        htDisc(90, 'pink', { right: -10, top: 6 }, { cell: 6, anim: 'dot-pink' }),
-      ],
-      bottom: [
-        wave(460, 140, 'lime', { left: -40, top: 10 }, { amp: 34, waves: 1.5, stroke: 34, anim: 'wave-lime' }),
-        wave(460, 140, 'pink', { left: -30, top: 30 }, { amp: 34, waves: 1.5, stroke: 34, phase: Math.PI, anim: 'wave-pink' }),
-      ],
+      top: [doc(40, -8, 'pink'), doc(70, 4, 'black'), doc(282, 6, 'pink'), doc(310, -5, 'black'), htDisc(70, 'pink', { left: 'calc(50% - 35px)', top: 4 }, { cell: 5 })],
+      bottom: pages,
       content: [
-        headline(['Two different', 'personalities']),
-        h('div', { cls: 'role', anim: 'nickname' }, sideLabel('chatgpt', `${g.label} calls you`), h('p', { cls: 'role-title side-chatgpt is-display', style: 'font-size:44px' }, g.nickname ?? 'Bestie')),
-        h('div', { cls: 'role', anim: 'signature' }, sideLabel('claude', `Every ${c.label} chat starts`), h('p', { cls: 'role-title side-claude is-display', style: 'font-size:44px' }, c.signature_phrase ?? 'hmm so')),
-        caption(politeness),
+        h('h2', { cls: 'headline', anim: 'headline', style: 'font-family:var(--font-grotesk);font-weight:400;font-size:54px;letter-spacing:0' }, 'final_final_v27'),
+        duo(stat('chatgpt', g, g.feedback.revision_rate_percent, '', { digits: 2, suffix: '%' }), stat('claude', c, c.feedback.revision_rate_percent, '', { digits: 2, suffix: '%' }), 'row', 58),
+        caption('Revision rates. You and the word “final” have a complicated relationship.'),
       ],
     });
   },

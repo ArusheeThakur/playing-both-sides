@@ -1,33 +1,48 @@
-// 03 Certified Yapper. Black.
+// 04 The Loyalty Crisis. Lime. A typographic sentence instead of a chart.
 import type { SlideDef } from '../engine/reel';
-import { ht, htDisc, rect } from '../engine/art';
-import { caption, duo, headline, poster, stat } from './common';
+import { h } from '../engine/dom';
+import { disc, htDisc, star, wave } from '../engine/art';
+import { MONTHS } from '../data/types';
+import { caption, headline, poster } from './common';
 
-export const s03: SlideDef = {
-  id: '03', title: 'Certified Yapper', duration: 5, bg: 'black',
+const FULL: Record<string, string> = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/** "Claude won April and October. ChatGPT took the other ten." built from monthly_prompts. */
+export function loyaltySentence(gm: Record<string, number | null>, cm: Record<string, number | null>, gl: string, cl: string): string {
+  const g: string[] = [], c: string[] = [], tie: string[] = [];
+  for (const m of MONTHS) {
+    const a = gm[m], b = cm[m];
+    if (a === null || b === null) continue;
+    (a > b ? g : b > a ? c : tie).push(FULL[m]);
+  }
+  if (!g.length && !c.length) return 'The months refused to pick a side.';
+  const [few, fewL, many, manyL] = c.length <= g.length ? [c, cl, g, gl] : [g, gl, c, cl];
+  const tieTxt = tie.length ? ` ${list(tie)} ${tie.length > 1 ? 'were ties' : 'was a tie'}.` : '';
+  if (!few.length) return `${manyL} won every month.${tieTxt}`;
+  if (few.length > 3) return `${manyL} won ${WORDS[many.length]} months. ${fewL} won ${WORDS[few.length]}.${tieTxt}`;
+  return `${fewL} won ${list(few)}. ${manyL} took the other ${WORDS[many.length]}.${tieTxt}`;
+}
+
+export const s04: SlideDef = {
+  id: '04', title: 'The Loyalty Crisis', duration: 6, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const bars = Array.from({ length: 13 }, (_, i) => rect(10, 14 + Math.abs(Math.sin(i * 1.3)) * 44, i % 2 ? 'pink' : 'lime', { left: 70 + i * 19, bottom: 6 }));
     return poster(ctx, {
-      top: bars,
+      top: [
+        wave(460, 70, 'black', { left: -30, top: 4 }, { amp: 18, waves: 2, stroke: 10, anim: 'wave-black' }),
+        wave(460, 70, 'pink', { left: -40, top: 8 }, { amp: 18, waves: 2, stroke: 14, phase: Math.PI, anim: 'wave-pink' }),
+      ],
       bottom: [
-        ht(300, 150, 'pink', { left: 'calc(50% - 150px)', top: 10 }, (x, w, hh) => {
-          // Open mouth: lips with a cavity, teeth knocked out.
-          x.fillStyle = 'rgba(0,0,0,.9)';
-          x.beginPath(); x.moveTo(10, 60); x.bezierCurveTo(70, 0, 130, 10, 150, 30); x.bezierCurveTo(170, 10, 230, 0, 290, 60);
-          x.bezierCurveTo(240, 160, 60, 160, 10, 60); x.fill();
-          x.globalCompositeOperation = 'destination-out';
-          x.fillStyle = 'rgba(0,0,0,.55)';
-          x.beginPath(); x.moveTo(50, 62); x.bezierCurveTo(110, 36, 190, 36, 250, 62); x.bezierCurveTo(200, 120, 100, 120, 50, 62); x.fill();
-          void w; void hh;
-        }, { cell: 6, angle: 45, anim: 'mouth' }),
-        htDisc(120, 'lime', { left: 20, top: 40 }, { cell: 6, anim: 'dot-lime' }),
-        htDisc(90, 'lime', { right: 18, top: 70 }, { cell: 6, angle: 70, anim: 'dot-lime-2' }),
+        htDisc(260, 'pink', { left: -40, top: 24 }, { cell: 8, inner: 1, outer: .5, anim: 'half-pink' }),
+        disc(200, 'black', { right: -50, top: 60 }, 'half-black'),
+        star(40, 'pink', { right: 120, top: 26 }, 15), star(26, 'black', { left: 200, top: 18 }, -8),
       ],
       content: [
-        headline(['Certified Yapper']),
-        duo(stat('chatgpt', g, g.totals.prompts, 'prompts'), stat('claude', c, c.totals.prompts, 'prompts'), 'stack', 96),
-        caption('Somewhere, a GPU remembers your name.'),
+        headline(['The loyalty crisis']),
+        h('p', { cls: 'statement', anim: 'statement' }, loyaltySentence(g.monthly_prompts, c.monthly_prompts, g.label, c.label)),
+        caption('Allegiances: flexible.'),
       ],
     });
   },

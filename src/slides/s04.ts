@@ -1,48 +1,36 @@
-// 04 The Loyalty Crisis. Lime. A typographic sentence instead of a chart.
+// 05 Neither of Us Sleeps. Black.
 import type { SlideDef } from '../engine/reel';
-import { h } from '../engine/dom';
-import { disc, htDisc, star, wave } from '../engine/art';
-import { MONTHS } from '../data/types';
-import { caption, headline, poster } from './common';
+import { disc, ht, ring, star } from '../engine/art';
+import { caption, duo, headline, poster, stat } from './common';
 
-const FULL: Record<string, string> = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-
-/** "Claude won April and October. ChatGPT took the other ten." built from monthly_prompts. */
-export function loyaltySentence(gm: Record<string, number | null>, cm: Record<string, number | null>, gl: string, cl: string): string {
-  const g: string[] = [], c: string[] = [], tie: string[] = [];
-  for (const m of MONTHS) {
-    const a = gm[m], b = cm[m];
-    if (a === null || b === null) continue;
-    (a > b ? g : b > a ? c : tie).push(FULL[m]);
-  }
-  if (!g.length && !c.length) return 'The months refused to pick a side.';
-  const [few, fewL, many, manyL] = c.length <= g.length ? [c, cl, g, gl] : [g, gl, c, cl];
-  const tieTxt = tie.length ? ` ${list(tie)} ${tie.length > 1 ? 'were ties' : 'was a tie'}.` : '';
-  if (!few.length) return `${manyL} won every month.${tieTxt}`;
-  if (few.length > 3) return `${manyL} won ${WORDS[many.length]} months. ${fewL} won ${WORDS[few.length]}.${tieTxt}`;
-  return `${fewL} won ${list(few)}. ${manyL} took the other ${WORDS[many.length]}.${tieTxt}`;
-}
-
-export const s04: SlideDef = {
-  id: '04', title: 'The Loyalty Crisis', duration: 6, bg: 'lime',
+export const s05: SlideDef = {
+  id: '05', title: 'Neither of Us Sleeps', duration: 5, bg: 'black',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     return poster(ctx, {
       top: [
-        wave(460, 70, 'black', { left: -30, top: 4 }, { amp: 18, waves: 2, stroke: 10, anim: 'wave-black' }),
-        wave(460, 70, 'pink', { left: -40, top: 8 }, { amp: 18, waves: 2, stroke: 14, phase: Math.PI, anim: 'wave-pink' }),
+        disc(60, 'lime', { left: 40, top: 8 }, 'moon'),
+        disc(52, 'black', { left: 56, top: 2 }, 'moon-cut', 'mix-blend-mode:normal'),
+        star(14, 'pink', { left: 140, top: 14 }), star(10, 'cream', { left: 200, top: 40 }), star(18, 'pink', { right: 60, top: 10 }, 20),
+        star(9, 'lime', { right: 120, top: 46 }), star(12, 'cream', { right: 30, top: 50 }),
       ],
       bottom: [
-        htDisc(260, 'pink', { left: -40, top: 24 }, { cell: 8, inner: 1, outer: .5, anim: 'half-pink' }),
-        disc(200, 'black', { right: -50, top: 60 }, 'half-black'),
-        star(40, 'pink', { right: 120, top: 26 }, 15), star(26, 'black', { left: 200, top: 18 }, -8),
+        ht(420, 210, 'pink', { left: 'calc(50% - 210px)', top: 20 }, (x, w) => {
+          // Half a 24-hour sunburst: alternating wedges, denser toward the center.
+          const cx = w / 2, cy = 210;
+          for (let i = 0; i < 24; i++) {
+            const a0 = Math.PI + (i / 24) * Math.PI, a1 = a0 + Math.PI / 24;
+            const gr = x.createRadialGradient(cx, cy, 0, cx, cy, 210);
+            gr.addColorStop(0, `rgba(0,0,0,${i % 2 ? 1 : .55})`); gr.addColorStop(1, `rgba(0,0,0,${i % 2 ? .35 : .08})`);
+            x.fillStyle = gr; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 210, a0, a1); x.closePath(); x.fill();
+          }
+        }, { cell: 6, angle: 10, anim: 'sunburst' }),
+        ring(300, 'lime', { left: 'calc(50% - 150px)', top: 80 }, 6, 'clock-ring'),
       ],
       content: [
-        headline(['The loyalty crisis']),
-        h('p', { cls: 'statement', anim: 'statement' }, loyaltySentence(g.monthly_prompts, c.monthly_prompts, g.label, c.label)),
-        caption('Allegiances: flexible.'),
+        headline(['Neither of us sleeps']),
+        duo(stat('chatgpt', g, g.late_night_percent, '', { suffix: '%' }), stat('claude', c, c.late_night_percent, '', { suffix: '%' }), 'row', 84),
+        caption('Share of prompts after dark. Circadian rhythm has left the chat.'),
       ],
     });
   },

@@ -6,7 +6,7 @@ Read this whole file before writing code. Do not ask questions. Where the spec i
 
 Build plan in two main stages, then one later stage:
 
-1. **Stage 1: everything except motion.** All 13 slides as finished, static posters: real content, real layouts, real print look. Navigation, scoreboard, share card and record mode scaffolding work, with plain cuts between slides.
+1. **Stage 1: everything except motion.** All slides as finished, static posters: real content, real layouts, real print look. Navigation, scoreboard, share card and record mode scaffolding work, with plain cuts between slides.
 2. **Stage 2: motion and final design.** Pigment fields, reveals, transitions, number rolls, stamps, polish.
 3. **Stage 3 (later): plug-in mode** for other people's exports.
 
@@ -14,7 +14,7 @@ Build plan in two main stages, then one later stage:
 
 ## 1. What this is
 
-An about 76 second, swipeable, vertical reel comparing one person's year with ChatGPT and Claude as a head-to-head scoreboard. Spotify Wrapped pacing, but every slide is its own animated risograph poster, like pages of an independent print publication.
+A swipeable, vertical reel (12 slides, about 71 seconds when recorded) comparing one person's year with ChatGPT and Claude as a head-to-head scoreboard. Spotify Wrapped pacing, but every slide is its own animated risograph poster, like pages of an independent print publication.
 
 - It ships first as a screen recording posted on X, so it must look excellent recorded at 1080x1920.
 - Tone: funny, affectionate roast. Never mean to either AI. A point means "this one got more of you", not "this one is better".
@@ -26,8 +26,14 @@ An about 76 second, swipeable, vertical reel comparing one person's year with Ch
 - Mobile first. The stage is 9:16. On desktop, center it and scale to fit the viewport height, with the page background set to paper color.
 - Every number and every user-specific line of copy comes from `src/data/wrapped.json`. Slide components may carry fallback copy, never hardcoded stats.
 - Deployable to Vercel as is. Works offline after first load.
-- Navigation: tap right two thirds for next, left third for back, press and hold to pause, left and right arrow keys, space to pause. Progress bars across the top, one segment per slide.
-- Record mode: `?record=1` hides every UI hint, starts after 1.5 seconds, plays all 13 slides at their durations with no taps, holds the last frame. Clean enough to screen record with nothing to crop.
+- Navigation is manual: no auto-advance. A slide stays until the user moves.
+  - Swipe left for next, swipe right for back (about 40 px or a fast flick). The slide follows the finger and settles with a short transition (a quick fade under reduced motion).
+  - Tap the right two thirds for next, the left third for back. Right arrow or Space for next, left arrow for back.
+  - Taps on controls (quote blur toggles, Save card, Replay) never navigate.
+  - A step indicator across the top, one segment per slide: segments for passed slides and the current slide are filled. It does not fill over time.
+  - No pause control (nothing advances on its own, so there is nothing to pause).
+  - Slide 01 shows a small "Swipe left" hint in its bottom band until the first interaction.
+- Record mode: `?record=1` is the one exception to manual navigation. It hides every UI hint, starts after 1.5 seconds, plays all slides at their durations with no taps, holds the last frame. Clean enough to screen record with nothing to crop.
 - `prefers-reduced-motion`: replace movement with short fades.
 - Single theme by design. Set background, text and all colors from tokens. No dark mode.
 - **Layer-ready structure (matters for stage 2):** in stage 1, build every ink layer, shape, illustration, numeral and text line as its own element with a stable `data-anim` name (for example `data-anim="num-chatgpt"`). Split headlines into line or word spans. Stage 2 must be able to animate everything without rebuilding any layout.
@@ -90,8 +96,8 @@ No other inks. Wherever both AIs appear, ChatGPT is lime and Claude is pink, and
 ### Accessibility
 
 - Real HTML text. The scoreboard announces changes through `aria-live`.
-- Visible focus on every control (pause/play, quote blur toggles, Save, Replay).
-- A visible pause state: the pause button turns into a play button labelled "Paused".
+- Visible focus on every control (quote blur toggles, Save, Replay).
+- Arrow keys navigate. Each slide is labelled "Slide n of N".
 - `prefers-reduced-motion` respected.
 
 ### Avoid
@@ -100,68 +106,65 @@ Dashboard layouts, charts, glassmorphism, rounded containers, drop shadows, emoj
 
 ## 4. Scoreboard
 
-A strip near the top, under the progress bars: ChatGPT (teal) left, Claude (orange) right, each with a score and tally marks. It appears on slide 01 at 0 to 0 and updates on point slides with an ink stamp. Ties award both a point. Final verdict: higher score wins, equal scores read "It's complicated."
+A strip near the top, under the progress bars: ChatGPT (teal) left, Claude (orange) right, each with a score and tally marks. It appears on slide 01 at 0 to 0 and updates on point slides with an ink stamp. The stamp and the slide's entrance run once, when the slide becomes active, never on a timer. The score shown is always the running total up to the current slide; going back never awards a point again, and the stamp and "Point to ..." announcement only play on the first visit. Ties award both a point. Final verdict: higher score wins, equal scores read "It's complicated."
 
 Scores are computed from `wrapped.json`. A point round is decided by the field named here. If a field is null on either side, that round awards no point.
 
 | Slide | Metric | Point goes to |
 |---|---|---|
-| 03 Certified Yapper | `totals.prompts` | higher |
-| 04 The Loyalty Crisis | months won across `monthly_prompts` | more months |
-| 05 Neither of Us Sleeps | `late_night_percent` | higher |
-| 06 The Unpaid Employees | categories won across `usage_categories_percent` (higher share of that platform's mix wins; equal is a tie) | more categories |
-| 07 Two Different Personalities | `feedback.politeness_rate_percent` | higher |
-| 08 Final_Final_v27 | `feedback.revision_rate_percent` | higher |
+| 02 Certified Yapper | `totals.prompts` | higher |
+| 03 The Loyalty Crisis | months won across `monthly_prompts` | more months |
+| 04 Neither of Us Sleeps | `late_night_percent` | higher |
+| 05 The Unpaid Employees | categories won across `usage_categories_percent` (higher share of that platform's mix wins; equal is a tie) | more categories |
+| 06 Two Different Personalities | `feedback.politeness_rate_percent` | higher |
+| 07 Final_Final_v27 | `feedback.revision_rate_percent` | higher |
 
 With the current data this comes out ChatGPT 4, Claude 2. The user may edit the numbers, so never hardcode the result.
 
-Slides 01, 02, 09, 10, 11 and 12 award nothing.
+Slides 01, 08, 09, 10, 11 and 12 award nothing.
 
-## 5. The 13 slides (about 76 seconds)
+## 5. The 12 slides
 
-Every slide is at least 5 seconds, longer when it carries more words. Backgrounds rotate so no two neighbors match. Copy below is direction; numbers and user lines always come from `wrapped.json`.
+Navigation is manual (section 2): a slide stays until the user moves. The durations below apply only to record mode, where each slide gets at least 5 seconds, longer with more words. Backgrounds rotate so no two neighbors match. Copy below is final unless the data changes; numbers and user lines always come from `wrapped.json`. Numbers display without a "~" prefix; the disclosure covers them.
 
-| # | Title | Background | Dur |
+| # | Title | Background | Record dur |
 |---|---|---|---|
 | 01 | Playing Both Sides | black | 6s |
-| 02 | First Words | cream | 6s |
-| 03 | Certified Yapper | black | 5s |
-| 04 | The Loyalty Crisis | lime | 6s |
-| 05 | Neither of Us Sleeps | black | 5s |
-| 06 | The Unpaid Employees | pink | 6s |
-| 07 | Two Different Personalities | cream | 6s |
-| 08 | Final_Final_v27 | lime | 6s |
-| 09 | The Cheating Receipts | black | 5s |
-| 10 | The AI Rebound | pink | 6s |
-| 11 | You Really Typed That | cream | 7s |
-| 12 | The Annual Performance Review | lime | 7s |
-| 13 | And the Winner Is... | black | 6s |
+| 02 | Certified Yapper | cream | 5s |
+| 03 | The Loyalty Crisis | lime | 6s |
+| 04 | Neither of Us Sleeps | black | 5s |
+| 05 | The Unpaid Employees | pink | 6s |
+| 06 | Two Different Personalities | cream | 6s |
+| 07 | Final_Final_v27 | lime | 6s |
+| 08 | The Cheating Receipts | black | 5s |
+| 09 | The AI Rebound | pink | 6s |
+| 10 | You Really Typed This | cream | 7s |
+| 11 | The Annual Performance Review | lime | 7s |
+| 12 | And the Winner Is... | black | 6s |
 
-**01 Playing Both Sides.** Title "Playing" (lime) "Both" (pink) "Sides" (cream), centered. Caption: "Two AIs. One questionable human." Disclosure as the footer. Scoreboard at 0 to 0. Art: an overprinted sun (lime disc, pink halftone) above; overlapping half-discs below.
+**01 Playing Both Sides.** Title "Playing" (lime) "Both" (pink) "Sides" (cream), centered. Caption: "Two AIs. One questionable human." Footer: `meta.disclosure` ("Unofficial. Numbers are illustrative."). Scoreboard at 0 to 0. A small "Swipe left" hint in the bottom band until the first interaction. Art: an overprinted sun (lime disc, pink halftone) above; overlapping half-discs below.
 
-**02 First Words.** The first message to each AI as two short centered quotes, each with "To ChatGPT" / "To Claude" and the date. Falls back to `fallback_copy` when text is null. Tap or press a quote to blur it. Art: speech bubbles.
+**02 Certified Yapper.** "12,847 vs 7,900" as stacked hero numerals (ChatGPT black, Claude pink on cream), each named. Caption: "Somewhere, a GPU remembers your name." Point.
 
-**03 Certified Yapper.** "12,847 vs 7,900" as stacked hero numerals (ChatGPT lime, Claude pink), each named. Caption: "Somewhere, a GPU remembers your name." Point.
+**03 The Loyalty Crisis.** A typographic sentence built from `monthly_prompts`, for example "Claude won April and October. ChatGPT took the other ten." No caption. Point.
 
-**04 The Loyalty Crisis.** A typographic sentence built from `monthly_prompts`, for example "Claude won April and October. ChatGPT took the other ten." Caption: "Allegiances: flexible." Point.
+**04 Neither of Us Sleeps.** "28% vs 9%" side by side, labelled "ChatGPT after dark" and "Claude after dark". Caption: "Circadian rhythm has left the chat." Art: moon and stars above, a halftone clock sunburst below. Point.
 
-**05 Neither of Us Sleeps.** "28% vs 9%" of prompts after dark, side by side, named. Caption: "Circadian rhythm has left the chat." Art: moon and stars above, a halftone clock sunburst below. Point.
+**05 The Unpaid Employees.** Each AI's `role`: "Chief Brainstorming Officer" (ChatGPT) and "Chief Taste Officer" (Claude). Caption: "Salary: zero. Hours: all of them." Point (categories won).
 
-**06 The Unpaid Employees.** Two role titles from each AI's biggest usage category, for example "ChatGPT: Head of Brainstorming" and "Claude: Head of Product Design". Caption: "Salary: zero. Hours: all of them." Point (categories won).
+**06 Two Different Personalities.** ChatGPT's nickname for you ("Girlypop") against how every Claude chat starts ("okayyy so..."). Caption carries the politeness point without numbers: "ChatGPT got more pleases." Point.
 
-**07 Two Different Personalities.** ChatGPT's nickname for you ("Girlypop") against how every Claude chat starts ("okayyy so..."). Caption carries the politeness point: "ChatGPT got slightly more pleases." with both rates. Point.
+**07 Final_Final_v27.** Revision rates side by side, named, with a small "Revision rate" label under them. Caption: "You and the word “final” have a complicated relationship." Point.
 
-**08 Final_Final_v27.** Revision rates side by side, named. Caption: "You and the word final have a complicated relationship." Point.
+**08 The Cheating Receipts.** "186" same-hour switches as the hero. Caption: "Fastest betrayal: 43 seconds." Art: a torn receipt edge, barcode and stamp.
 
-**09 The Cheating Receipts.** "186" same-hour switches as the hero, "Fastest switch: 43 seconds" beneath. Art: a torn receipt edge, barcode and stamp.
+**09 The AI Rebound.** "94" second opinions as the hero. Caption: "The first opinion wasn't enough." Art: overprinted Venn circles.
 
-**10 The AI Rebound.** "94 second opinions" as the hero, the shared topics as one line. Caption: "The first opinion wasn't enough." Art: overprinted Venn circles.
+**10 You Really Typed This.** The two `unexpected_prompt` quotes, blurred by default, each labelled "You really typed this to ChatGPT/Claude"; tap or press to reveal, never navigates. The ChatGPT quote carries its `caption` ("Asking AI to stop looking like AI.") beneath. One hint: "Tap to reveal." Art: a halftone robot and vending machine.
 
-**11 You Really Typed That.** The two unexpected prompts as quotes, blurred by default; tap or press to reveal. Art: a halftone robot and vending machine.
+**11 The Annual Performance Review.** "ChatGPT says you're The Chaotic Visionary." / "Claude says you're The Relentless Perfectionist." Art: the archetype illustrations in the bottom band (section 8).
 
-**12 The Annual Performance Review.** "ChatGPT says you're The Chaotic Creative Director." / "Claude says you're The Art Director." Art: the archetype illustrations in the bottom band (section 8).
-
-**13 And the Winner Is...** Final score as hero numerals, the verdict line, then Save card and Replay buttons (hidden in record mode). Caption: "A point means more of you, not better."
+**12 And the Winner Is...** Final score as hero numerals, the verdict line ("ChatGPT got more of you."), then the caption "More of you, not better." Save card and Replay buttons (hidden in record mode) never navigate.
 
 ## 6. Motion (stage 2)
 
@@ -179,24 +182,27 @@ Treat every slide as an animated poster.
 - Animated numbers and data visualizations: odometer-style number roll (600 to 900 ms, ease-out-expo), charts that draw themselves.
 - Ink-stamp scoreboard updates: scale 1.4 to 1, rotate about -4 degrees, a small bounce, a pink ink ring that spreads out.
 - Overprint slap: two ink layers land 80 ms apart, misregistered by about 6 px, then settle.
-- Every slide has three beats: entrance, one mid-slide event, and a clear resting frame that works as a screenshot.
+- Every slide has three beats: entrance, one mid-slide event, and a clear resting frame that works as a screenshot. With manual navigation, the entrance and the scoreboard stamp run once when the slide becomes active (not on a timer), and the mid-slide event follows the entrance directly. Revisiting a slide shows its resting frame without replaying the stamp.
+- Swipe transitions follow the finger; on release the slide settles in about 250 ms.
 
 ## 7. Data
 
 The data file is `src/data/wrapped.json` (provided). Build a TypeScript type, a validator, and graceful degradation for any null field (editorial fallback copy, no point awarded).
 
 - `meta.data_status` is `illustrative_mock_statistics`. Treat all numbers as illustrative and show the disclosure.
-- Both platforms share the same shape. Show a small "~" before approximate values.
+- Both platforms share the same shape. Approximate values keep their flag in the data, but numbers display without a "~" prefix; the disclosure says they are illustrative.
 - A ChatGPT handoff file with editorial copy (`chatgpt-handoff.json`) goes in `src/data/research/`. It is a research file, not a runtime dependency.
-  - Its `slides[].public_copy` lines may be used as flavor copy on the ChatGPT side where they fit (for example the first words headline and the "full art direction brief, then four words" line).
+  - Its `slides[].public_copy` lines may be used as flavor copy on the ChatGPT side where they fit .
   - Its `coverage`, `evidence`, `timeline`, timestamps and editorial notes must never ship in the public bundle or the share card. Build the public payload from an allowlist.
   - Use paraphrases only. Never show verbatim user quotes unless an approved excerpt file exists.
 - Any slide that shows personal-looking content has a blur toggle, defaulting to blurred where noted.
 
-## 8. Archetypes and illustrations (slide 12)
+## 8. Archetypes and illustrations (slide 11)
 
 | id | Title | Tagline | Achievements |
 |---|---|---|---|
+| `chaotic-visionary` | The Chaotic Visionary | Ten ideas before breakfast. Three of them are brilliant. | Idea Factory, Scope Creep Enabler, One Last Thing |
+| `relentless-perfectionist` | The Relentless Perfectionist | It was perfect. And then you changed it. Twice. | Final_v27, Revision Royalty, Pixel Inspector |
 | `chaotic-creative-director` | The Chaotic Creative Director | Came with an idea. Left with a visual system and a release checklist. | Scope Creep Enabler, Brainstorming Bestie, One Last Thing |
 | `art-director` | The Art Director | Asks for options. Picks by taste. Calls out the cringe. | Pick One Already, Cringe Detector, Vibe Check Veteran |
 | `architect` | The Architect | Came for an answer. Left with an entire system. | Scope Creep CEO, Certified Builder, One More Feature |
@@ -214,7 +220,7 @@ The user is an illustrator and her own art is the signature of this project. Dro
 
 ## 9. Share card
 
-Slide 13 builds a 1080x1350 PNG (4:5) with the title, final scoreboard, both archetypes with their illustrations, two headline stats, and the disclosure line. A Save button downloads it. Replay restarts. Both hidden in record mode. Optional: long press on any slide to save that slide as a 1080x1920 PNG.
+Slide 12 builds a 1080x1350 PNG (4:5) with the title, final scoreboard, both archetypes with their illustrations, two headline stats, and the disclosure line. A Save button downloads it. Replay restarts. Both hidden in record mode. Optional: long press on any slide to save that slide as a 1080x1920 PNG.
 
 ## 10. Privacy
 

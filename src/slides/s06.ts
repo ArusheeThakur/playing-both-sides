@@ -1,44 +1,32 @@
-// 06 The Unpaid Employees. Pink. Two role titles from each AI's biggest usage category.
+// 07 Two Different Personalities. Cream.
 import type { SlideDef } from '../engine/reel';
-import { h } from '../engine/dom';
-import { htDisc, rect } from '../engine/art';
-import { CATEGORIES, type Category, type Platform } from '../data/types';
-import { caption, headline, poster, sideLabel, type Side } from './common';
+import { h, numText } from '../engine/dom';
+import { disc, htDisc, wave } from '../engine/art';
+import { caption, headline, poster, sideLabel } from './common';
 
-const TITLES: Record<Category, string> = {
-  creative_brainstorming: 'Head of Brainstorming', ux_product_design: 'Head of Product Design', career_applications: 'Career Coach',
-  research_learning: 'Research Lead', writing_editing: 'Editor in Chief', creative_coding: 'Creative Technologist',
-  everyday_recommendations: 'Personal Shopper', casual_conversations: 'Chat Buddy', random_curiosity: 'Trivia Host',
-};
-
-export function topRole(p: Platform): string {
-  let best: Category | null = null;
-  for (const k of CATEGORIES) {
-    const v = p.usage_categories_percent[k];
-    if (v !== null && (best === null || v > (p.usage_categories_percent[best] ?? -1))) best = k;
-  }
-  return best ? TITLES[best] : 'General Assistant';
-}
-
-export const s06: SlideDef = {
-  id: '06', title: 'The Unpaid Employees', duration: 6, bg: 'pink',
+export const s07: SlideDef = {
+  id: '07', title: 'Two Different Personalities', duration: 6, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const role = (id: Side, p: Platform) => h('div', { cls: 'role', anim: `role-${id}` }, sideLabel(id, p.label), h('p', { cls: 'role-title', anim: `role-${id}-title` }, topRole(p)));
-    // Badges on lanyards (top), tear-off tabs (bottom).
-    const badges = [0, 1, 2].map((i) => [
-      rect(2, 40, 'black', { left: 70 + i * 110, top: 0 }),
-      rect(56, 36, i === 1 ? 'lime' : 'cream', { left: 43 + i * 110, top: 32 }, `badge-${i + 1}`, `rotate:${(i - 1) * 7}deg`),
-    ]).flat();
-    const tabs = Array.from({ length: 12 }, (_, i) => rect(22, 90, i % 3 === 1 ? 'lime' : 'black', { left: 10 + i * 32, top: 64 }, `tab-${i + 1}`, `rotate:${(i % 2 ? 3 : -2)}deg`));
+    const pg = g.feedback.politeness_rate_percent, pc = c.feedback.politeness_rate_percent;
+    const more = pg === null || pc === null ? null : pg > pc ? g.label : pc > pg ? c.label : null;
+    const politeness = more
+      ? `${more} got slightly more pleases: ${numText(pg, g.approximate, 2, '%')} vs ${numText(pc, c.approximate, 2, '%')}.`
+      : 'Equally polite to both. Suspicious.';
     return poster(ctx, {
-      top: badges,
-      bottom: [rect(420, 40, 'black', { left: -10, top: 30 }, 'tab-strip'), ...tabs, htDisc(150, 'lime', { right: -30, top: -20 }, { cell: 7, anim: 'dot' })],
+      top: [
+        disc(110, 'lime', { left: -20, top: 0 }, 'blob-lime'), disc(110, 'pink', { left: 50, top: 16 }, 'blob-pink'),
+        htDisc(90, 'pink', { right: -10, top: 6 }, { cell: 6, anim: 'dot-pink' }),
+      ],
+      bottom: [
+        wave(460, 140, 'lime', { left: -40, top: 10 }, { amp: 34, waves: 1.5, stroke: 34, anim: 'wave-lime' }),
+        wave(460, 140, 'pink', { left: -30, top: 30 }, { amp: 34, waves: 1.5, stroke: 34, phase: Math.PI, anim: 'wave-pink' }),
+      ],
       content: [
-        headline(['The unpaid employees']),
-        role('chatgpt', g),
-        role('claude', c),
-        caption('Salary: zero. Hours: all of them.'),
+        headline(['Two different', 'personalities']),
+        h('div', { cls: 'role', anim: 'nickname' }, sideLabel('chatgpt', `${g.label} calls you`), h('p', { cls: 'role-title side-chatgpt is-display', style: 'font-size:44px' }, g.nickname ?? 'Bestie')),
+        h('div', { cls: 'role', anim: 'signature' }, sideLabel('claude', `Every ${c.label} chat starts`), h('p', { cls: 'role-title side-claude is-display', style: 'font-size:44px' }, c.signature_phrase ?? 'hmm so')),
+        caption(politeness),
       ],
     });
   },

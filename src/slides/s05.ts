@@ -1,36 +1,44 @@
-// 05 Neither of Us Sleeps. Black.
+// 06 The Unpaid Employees. Pink. Two role titles from each AI's biggest usage category.
 import type { SlideDef } from '../engine/reel';
-import { disc, ht, ring, star } from '../engine/art';
-import { caption, duo, headline, poster, stat } from './common';
+import { h } from '../engine/dom';
+import { htDisc, rect } from '../engine/art';
+import { CATEGORIES, type Category, type Platform } from '../data/types';
+import { caption, headline, poster, sideLabel, type Side } from './common';
 
-export const s05: SlideDef = {
-  id: '05', title: 'Neither of Us Sleeps', duration: 5, bg: 'black',
+const TITLES: Record<Category, string> = {
+  creative_brainstorming: 'Head of Brainstorming', ux_product_design: 'Head of Product Design', career_applications: 'Career Coach',
+  research_learning: 'Research Lead', writing_editing: 'Editor in Chief', creative_coding: 'Creative Technologist',
+  everyday_recommendations: 'Personal Shopper', casual_conversations: 'Chat Buddy', random_curiosity: 'Trivia Host',
+};
+
+export function topRole(p: Platform): string {
+  let best: Category | null = null;
+  for (const k of CATEGORIES) {
+    const v = p.usage_categories_percent[k];
+    if (v !== null && (best === null || v > (p.usage_categories_percent[best] ?? -1))) best = k;
+  }
+  return best ? TITLES[best] : 'General Assistant';
+}
+
+export const s06: SlideDef = {
+  id: '06', title: 'The Unpaid Employees', duration: 6, bg: 'pink',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
+    const role = (id: Side, p: Platform) => h('div', { cls: 'role', anim: `role-${id}` }, sideLabel(id, p.label), h('p', { cls: 'role-title', anim: `role-${id}-title` }, topRole(p)));
+    // Badges on lanyards (top), tear-off tabs (bottom).
+    const badges = [0, 1, 2].map((i) => [
+      rect(2, 40, 'black', { left: 70 + i * 110, top: 0 }),
+      rect(56, 36, i === 1 ? 'lime' : 'cream', { left: 43 + i * 110, top: 32 }, `badge-${i + 1}`, `rotate:${(i - 1) * 7}deg`),
+    ]).flat();
+    const tabs = Array.from({ length: 12 }, (_, i) => rect(22, 90, i % 3 === 1 ? 'lime' : 'black', { left: 10 + i * 32, top: 64 }, `tab-${i + 1}`, `rotate:${(i % 2 ? 3 : -2)}deg`));
     return poster(ctx, {
-      top: [
-        disc(60, 'lime', { left: 40, top: 8 }, 'moon'),
-        disc(52, 'black', { left: 56, top: 2 }, 'moon-cut', 'mix-blend-mode:normal'),
-        star(14, 'pink', { left: 140, top: 14 }), star(10, 'cream', { left: 200, top: 40 }), star(18, 'pink', { right: 60, top: 10 }, 20),
-        star(9, 'lime', { right: 120, top: 46 }), star(12, 'cream', { right: 30, top: 50 }),
-      ],
-      bottom: [
-        ht(420, 210, 'pink', { left: 'calc(50% - 210px)', top: 20 }, (x, w) => {
-          // Half a 24-hour sunburst: alternating wedges, denser toward the center.
-          const cx = w / 2, cy = 210;
-          for (let i = 0; i < 24; i++) {
-            const a0 = Math.PI + (i / 24) * Math.PI, a1 = a0 + Math.PI / 24;
-            const gr = x.createRadialGradient(cx, cy, 0, cx, cy, 210);
-            gr.addColorStop(0, `rgba(0,0,0,${i % 2 ? 1 : .55})`); gr.addColorStop(1, `rgba(0,0,0,${i % 2 ? .35 : .08})`);
-            x.fillStyle = gr; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 210, a0, a1); x.closePath(); x.fill();
-          }
-        }, { cell: 6, angle: 10, anim: 'sunburst' }),
-        ring(300, 'lime', { left: 'calc(50% - 150px)', top: 80 }, 6, 'clock-ring'),
-      ],
+      top: badges,
+      bottom: [rect(420, 40, 'black', { left: -10, top: 30 }, 'tab-strip'), ...tabs, htDisc(150, 'lime', { right: -30, top: -20 }, { cell: 7, anim: 'dot' })],
       content: [
-        headline(['Neither of us sleeps']),
-        duo(stat('chatgpt', g, g.late_night_percent, '', { suffix: '%' }), stat('claude', c, c.late_night_percent, '', { suffix: '%' }), 'row', 84),
-        caption('Share of prompts after dark. Circadian rhythm has left the chat.'),
+        headline(['The unpaid employees']),
+        role('chatgpt', g),
+        role('claude', c),
+        caption('Salary: zero. Hours: all of them.'),
       ],
     });
   },
