@@ -33,7 +33,7 @@ A swipeable, vertical reel (12 slides, about 61 seconds when recorded) comparing
   - Taps on controls (quote blur toggles, Save card, Replay) never navigate.
   - A step indicator across the top, one segment per slide: segments for passed slides and the current slide are filled. It does not fill over time.
   - No pause control (nothing advances on its own, so there is nothing to pause).
-  - Slide 01 shows a small "Swipe left" hint in its bottom band until the first interaction.
+  - Slide 01 shows a small "Swipe left" hint (a solid pill in the clear middle area) until the first interaction.
 - Record mode: `?record=1` is the one exception to manual navigation. It hides every UI hint, starts after 1.5 seconds, plays all slides at their durations with no taps, holds the last frame. Clean enough to screen record with nothing to crop.
 - `prefers-reduced-motion`: replace movement with short fades.
 - Single theme by design. Set background, text and all colors from tokens. No dark mode.
@@ -68,10 +68,11 @@ No other inks. Wherever both AIs appear, ChatGPT is lime and Claude is pink, and
 
 - The stage is 390 layout px wide (one layout px = one CSS px on a 390px-wide phone). On phones taller than 9:16 it grows taller to fill the screen; on wider screens it is 390x693, centered and scaled to fit.
 - Three horizontal zones on every slide:
-  - **Top band (0 to 20% of the height).** Progress bars and the scoreboard at the very top, then artwork below them.
+  - **Top band (0 to 20% of the height).** Artwork that bleeds off the top edge. The progress bars and the scoreboard sit on top of it; each scoreboard side has a solid knockout in the slide color, so it stays readable when shapes run behind it.
   - **Safe zone (20% to 80%).** All information: headline, hero number or statement, caption, centered. Solid, stable slide background with no texture or grain at all. Nothing overlaps, animates or is textured behind text or numbers.
-  - **Bottom band (80% to 100%).** Artwork. Slide 01 also holds the "Swipe left" hint here.
+  - **Bottom band (80% to 100%).** Artwork that bleeds off the bottom edge.
 - Expressive riso artwork lives only in the top and bottom bands. All artwork is generated in code; there are no hand-drawn illustrations or image assets in the reel. Limited decoration may touch the side edges but never enters the safe zone. Only artwork may bleed off the edges.
+- **No sliced shapes.** Band art is never clipped by a straight line inside the slide. Big shapes bleed off the outer screen edge on purpose (top shapes off the top, bottom shapes off the bottom), and their inner edge ends with the shape's own outline, at least 14 px clear of the safe zone. Some bands also fade out through a halftone dissolve (dots shrinking to nothing toward the safe zone). A shape crosses a left or right edge only when it clearly continues off-screen (at least about a third of it); otherwise it sits fully inside. On devices with safe-area insets the slide color and the artwork continue into the inset strips, so the art runs to the physical screen edge rather than stopping at the inset line.
 - Side margins at least 24px (we use 28px). Same margins and the same type system on every slide.
 - The scoreboard sits in the top band: "ChatGPT" and "Claude" spelled out, numerals 20px or larger.
 
@@ -146,7 +147,7 @@ Navigation is manual (section 2): a slide stays until the user moves. The durati
 | 11 | The Annual Performance Review | lime | 5s |
 | 12 | And the Winner Is... | black | 6s |
 
-**01 Playing Both Sides.** Title "Playing" (lime) "Both" (pink) "Sides" (cream), centered. Caption: "Two AIs. One questionable human." Scoreboard at 0 to 0. A small "Swipe left" hint in the bottom band until the first interaction.
+**01 Playing Both Sides.** Title "Playing" (lime) "Both" (pink) "Sides" (cream), centered. Caption: "Two AIs. One questionable human." Scoreboard at 0 to 0. A small "Swipe left" hint in a solid pill at the bottom of the clear safe zone, until the first interaction.
 
 **02 Certified Yapper.** "12,847 vs 7,900" as stacked hero numerals (ChatGPT black, Claude pink on cream), each named. Caption: "Somewhere, a GPU remembers your name." Point.
 
@@ -177,13 +178,12 @@ The static build is tagged `static-v1` for rollback.
 ### Rules
 - Readability first. Text and numbers sit on solid backgrounds and never move under a texture. Motion only changes how things arrive, never where they end up: every element's resting position is its static layout position.
 - Everything plays once, when a slide first becomes active, and ends fully visible. Revisiting a slide shows its resting frame at once: no replay, no second point. Leaving a slide mid-entrance jumps that slide to its resting frame.
-- A slide that peeks in during a swipe shows its pre-entrance state (background and empty bands), then plays its entrance once the swipe settles.
+- A slide that peeks in during a swipe shows its pre-entrance state (background and empty bands), then plays its entrance once the swipe settles. Band art is the exception to "plays once": see Band art motion.
 - GSAP core only, driven by the existing `data-anim` hooks and classes. One shared ease (`power3.out`, CSS `cubic-bezier(.22,1,.36,1)`) and four durations: fast 0.35 s, base 0.6 s, count 1.0 s, settle 0.26 s. The point stamp alone uses a slight overshoot (`back.out`).
 - `prefers-reduced-motion`: no movement or scaling, no count-up. Elements fade in (0.3 s) in the same order, and the stamp and scoreboard still update in sequence.
 - Navigation is unchanged: swipe follows the finger and settles with the shared ease; taps, arrows and Space work as before.
 
 ### Building blocks (every slide)
-- Band art: shapes pop in (fade plus a slight scale from their own center), staggered about 40 ms.
 - Headline lines rise in behind a soft mask (each line slides up out of a clip that moves with it), staggered about 80 ms.
 - Other safe-zone blocks fade up about 12 px, staggered about 80 ms.
 - Big numbers count up from 0 to their final value over about 1 s, ChatGPT first and Claude about 250 ms later. Number boxes are locked to their final width while counting, so nothing reflows.
@@ -196,16 +196,20 @@ The static build is tagged `static-v1` for rollback.
 - 12 And the Winner Is...: the scores count up, the winner's side gets the stamp, and the losing side dims to 75% opacity (still meets contrast). Then the verdict fades in, and Save card and Replay fade in last.
 
 ### Band art motion
-- On slide change the band shapes shift in with the same ease and base duration as the text (a short horizontal slide plus fade), so text and art read as one motion.
-- Idle drift: each shape drifts a few pixels (and up to 2 degrees) on slow 10 to 20 second loops. Drift runs only on the active slide and is paused on every other slide. It moves only transforms on its own layer (no layout or repaint work).
-- Reduced motion: bands are static (no drift) and fade in.
+- Entrance, on every activation: when a slide becomes active its band shapes slide in from off-screen (top shapes from above the screen, bottom shapes from below) and settle with the shared ease and base duration, staggered about 40 ms, alongside the text entrance. A peeking slide's bands wait off-screen.
+- Exit: when a swipe commits, the outgoing slide's shapes leave the way they came (top up, bottom down) during the settle, while the new slide's shapes come in. Tap and key navigation are plain cuts, so only the entrance shows.
+- Swipe parallax: while dragging, the bands of the slide under the finger move at 70% of the text's speed, and ease back with the settle.
+- Idle drift: each shape floats a few pixels on its own slow loop (12 to 24 seconds, varied per shape), with a very slight rotation and scale breathing. Halftone screens also shift phase slowly (less than one dot cell), so the texture shimmers. Drift runs only on the active slide and is paused on every other slide.
+- Point slides and the winner slide: after the stamp lands, the winner's pigment grows slightly (6%) and the loser's shrinks a touch (5%). Growth is anchored at each shape's inner edge, so shapes grow toward the screen edge and never into the safe zone. Revisits show the grown state at once.
+- Only transform and opacity animate. Shape placement, entrance and the winner scale live on the shape's outer layer; drift lives on its inner SVG; the halftone phase on a group inside the shape's clip.
+- Reduced motion: bands are static. No entrance, exit, parallax, drift or winner growth.
 - No WebGL: SVG plus CSS transforms driven by GSAP stay smooth on a 4x throttled CPU, so the shader route is not needed.
 
 ### Record mode
 `?record=1` autoplays all 12 slides in about 61 seconds: 5 seconds each, 6 seconds on the winner slide, after a 1.5 second hold. It shows no UI chrome (no step indicator, hints or buttons). The scoreboard stays, because it is part of the story. Built for a 1080x1920 (9:16) screen recording.
 
 ### Later passes
-Halftone dissolves between slides are deferred. Anything added stays inside the top and bottom bands and never moves behind text.
+Halftone dissolves between slides (as a transition) are deferred; the bands already use static halftone dissolves at their inner edge. Anything added stays inside the top and bottom bands and never moves behind text.
 
 ## 7. Data
 

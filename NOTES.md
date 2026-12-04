@@ -191,3 +191,42 @@ The motion build is tagged `motion-v1` (pushed) for rollback. SPEC was updated f
 - The reel has 12 slides; the brief mentions 11.
 - LCP (about 3.4 s on Lighthouse's slow 4G) is bound by about 170 KB of Google Fonts (two Fraunces files). Italic is needed for the quotes, so it was not subset.
 - The OG image is a committed PNG; it does not update itself when `wrapped.json` changes.
+
+## Artwork fix and motion
+The pass 2 state is tagged `artwork-v1` (pushed). SPEC sections 2, 5 and 6 were updated first.
+
+### Decisions
+- Cut-off fix:
+  - Bands no longer clip their art. The top band now runs from the screen top to 20%, with the scoreboard over it. The bottom band runs from 80% to the bottom.
+  - Big shapes are centred on the physical screen edge, so they clearly run off it. Every shape's inner edge ends on its own outline at least 14 px (`GAP`) short of the safe zone. That clearance covers drift, rotation, scale breathing and misregistration; winner growth is anchored at the inner edge, so it adds nothing toward the safe zone.
+  - Small accents float fully inside the band.
+  - A shape crosses a side edge only when about a third or more of it is off-screen; otherwise it sits fully inside, with room to grow.
+  - Each slide has one band with a halftone dissolve: a full-width dot screen whose dots shrink to nothing toward the safe zone (one SVG pattern row per dot size, a few dozen nodes).
+- Safe-area insets:
+  - `#app` now fills the screen and is padded by the insets. The stage still fits inside them, so text and UI stay clear of the notch.
+  - The stage and slides clip only sideways (`overflow-x: clip`). Slide color (`.slide::before`) and band art continue into the inset strips, so art runs to the physical screen edge instead of stopping at a straight inset line.
+  - `fitStage` publishes `--bleed-t` and `--bleed-b`, and the reel rebuilds when they change. Shapes are placed for the actual bleed, so they never just graze the physical edge.
+- Scoreboard: each side sits on a solid knockout in the slide color (rounded, hugging its content). It's invisible on plain background and keeps the score readable when art runs behind. Mid-swipe the knockouts go clear, because they would otherwise show the old slide's color over the new one. Unfilled progress segments are opaque (mixed with the slide color) for the same reason.
+- The "Swipe left" hint moved into the clear middle area: a solid black pill with a cream outline at the foot of the safe zone, absolutely placed so the title stays centred. Its pulse now dips only to 70% opacity, which still passes AA.
+- Motion:
+  - Band art enters on every activation, not just the first visit. Each shape slides in from just past its own screen edge (top shapes from above, bottom shapes from below) with the shared ease and base duration, staggered 40 ms in random order.
+  - A peeking slide's art waits off-screen. A committed swipe starts the new art entering and the old art exiting (`power2.in`, over the 0.26 s settle) at the same moment.
+  - Tap and key navigation stay plain cuts, so only the entrance shows there; the outgoing slide is hidden at once.
+  - Swipe parallax: the dragged slide's bands move at 70% of the text's speed, then ease back with the settle.
+  - Winner growth: after the stamp lands, the winner's pigment scales to 1.06 and the loser's to 0.95. Revisits show it grown at once; Replay resets it. This also applies to slide 12, using the overall winner.
+  - Drift: 12 to 24 s position and rotation loops with a separate scale breath (±1.2%). Halftone screens shift phase inside their clip (an oversized `g.ht`). The dissolve slides sideways by half a cell. Everything runs only on the active slide.
+  - Layers: placement, entrance and winner scale sit on `.pg`; drift on its SVG; shimmer on `.ht`. Misregistration moved from the CSS `translate` property to margins on band shapes, because GSAP folds `translate` into its own transform and the entrance tween would have wiped it.
+  - Reduced motion: bands are fully static (no entrance, exit, parallax, drift or growth).
+- The brief says record mode plays "all 11 slides"; the reel has 12, which take about 61 s.
+
+### Tested
+- New `slice` check: at 390x844 and 430x932, with no insets and with 47/34 and 59/34 px insets, every slide at rest has no shape entering the safe zone. No shape grazes a screen edge: any shape crossing an edge is at least 15% beyond it. 0 issues in all four configurations.
+- Rules checker at 390x844 and 430x932: only the known slide 10 word count flags.
+- Touch QA:
+  - The fast pass lands correctly.
+  - Every slide's text is at rest immediately after a jump, and its band shapes are back at y = 0 with a rest scale within 1.1 s.
+  - No parallax left over after a swipe.
+  - Six awards; no horizontal scroll.
+  - Drift runs only on the active slide.
+  - Reduced motion: nothing drifts.
+- Mid-animation frames: the entrance at 260 ms; a drag at -150 px, where the bands sit at -105 px (70%) and the peeking slide's art is parked; and mid-settle, with the old art leaving and the new art arriving.
