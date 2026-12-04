@@ -14,7 +14,7 @@ Build plan in two main stages, then one later stage:
 
 ## 1. What this is
 
-A 60 second, swipeable, vertical reel comparing one person's year with ChatGPT and Claude as a head-to-head scoreboard. Spotify Wrapped pacing, but every slide is its own animated risograph poster, like pages of an independent print publication.
+An about 76 second, swipeable, vertical reel comparing one person's year with ChatGPT and Claude as a head-to-head scoreboard. Spotify Wrapped pacing, but every slide is its own animated risograph poster, like pages of an independent print publication.
 
 - It ships first as a screen recording posted on X, so it must look excellent recorded at 1080x1920.
 - Tone: funny, affectionate roast. Never mean to either AI. A point means "this one got more of you", not "this one is better".
@@ -33,61 +33,70 @@ A 60 second, swipeable, vertical reel comparing one person's year with ChatGPT a
 - **Layer-ready structure (matters for stage 2):** in stage 1, build every ink layer, shape, illustration, numeral and text line as its own element with a stable `data-anim` name (for example `data-anim="num-chatgpt"`). Split headlines into line or word spans. Stage 2 must be able to animate everything without rebuilding any layout.
 - Keep a `references/` folder in the repo with the user's riso reference images and look at them before designing each slide. Take their qualities (overprint, halftone silhouettes, oversized type, imperfect registration). Do not copy their posters, text or artwork.
 
-## 3. Visual direction: risograph poster, not an app
+## 3. Visual direction (design reset v2: Electric Pop, Wrapped layout)
 
-Use the riso references as the primary direction. Create an animated editorial graphic design experience inspired by authentic risograph printing, experimental typography and contemporary independent print design. Treat every slide as a unique animated poster rather than an application interface.
+Design reset v2 replaces the earlier riso poster direction. The riso feel (halftone, overprint, slight misregistration) now lives only in the artwork bands. Information sits in a clean, centered safe zone, Spotify Wrapped style.
 
-### Look
+### Palette: Electric Pop (CSS variables)
 
-- Authentic uncoated paper texture.
-- Rich, saturated riso ink colors, two or three inks per composition.
-- Visible overprinting with multiply-blended intersections.
-- Fine halftone textures and organic grain.
-- Slightly imperfect print registration.
-- Oversized, expressive typography: a bold grotesk combined with an expressive editorial serif.
-- Asymmetric compositions and intentional cropping: type bleeds off edges, shapes are cut by the frame.
-- Duotone illustrations, halftone silhouettes of objects, and symbolic imagery where it fits.
-- Grainy gradient fields that look like spreading pigment (static in stage 1, moving in stage 2).
-
-### Avoid
-
-Conventional dashboard layouts, generic Figma template looks, glassmorphism cards, excessive rounded containers, glossy 3D objects, repetitive layouts, flat and overly clean vector graphics, and generic gradient blobs. No emoji. No drop shadows. No photographs of real people.
-
-### Ink palette (CSS variables)
-
-| Token | Hex | Notes |
+| Token | Hex | Role |
 |---|---|---|
-| `--paper` | `#EFE9DC` | uncoated stock, with grain |
-| `--ink-teal` | `#0C8F8B` | ChatGPT through-line |
-| `--ink-orange` | `#FF6A3D` | Claude through-line |
-| `--ink-pink` | `#FF48B0` | fluorescent accent, stamps |
-| `--ink-blue` | `#2F55D4` | cobalt |
-| `--ink-yellow` | `#FFC72C` | warm field color |
-| `--ink-purple` | `#8E6BD8` | lavender |
-| `--ink-green` | `#2FB35A` | grass |
-| `--ink-red` | `#E8412B` | tomato |
-| `--ink-black` | `#1B1B1F` | type and rules |
+| `--lime` | `#D0FF00` | ChatGPT |
+| `--pink` | `#FF38A8` | Claude |
+| `--black` | `#171717` | type, backgrounds |
+| `--cream` | `#FFF8EC` | paper, backgrounds |
+| `--both` | `#D03800` | lime multiplied with pink; the "both" color, artwork only |
 
-Rules: each slide picks two or three inks. Wherever a slide shows both AIs, ChatGPT is teal and Claude is orange so the through-line stays readable. Overlaps multiply, and teal over orange makes a dark olive that stands for "both". If a combination turns muddy, adjust the ink, not the principle.
+No other inks. Wherever both AIs appear, ChatGPT is lime and Claude is pink, and the AI's name is always in the text too (color is never the only signal). Where lime and pink overprint they multiply into hot red-orange (`#D03800`), which stands for "both". It is used in artwork only, never as a text background.
+
+### Text color rules (WCAG AA)
+
+- On lime: black text only.
+- On pink: black text only.
+- On black: lime, pink or cream text.
+- On cream: black text only, except pink for display type at 32px or larger.
+- Never lime text on cream or pink.
+
+### Layout
+
+- The stage is 390 layout px wide (one layout px = one CSS px on a 390px-wide phone). On phones taller than 9:16 it grows taller to fill the screen; on wider screens it is 390x693, centered and scaled to fit.
+- Three horizontal zones on every slide:
+  - **Top band (0 to 20% of the height).** Progress bars and the scoreboard at the very top, then artwork below them.
+  - **Safe zone (20% to 80%).** All information: headline, hero number or statement, caption, centered. Solid, stable slide background. Nothing overlaps, animates or is textured behind text or numbers. At most a barely visible uniform paper grain (2% or less) across the whole stage.
+  - **Bottom band (80% to 100%).** Artwork. Slide 01 also holds the disclosure footer here, on a clean solid strip.
+- Expressive riso artwork (halftone shapes, overprints, illustrations, big decorative forms) lives only in the top and bottom bands. Limited decoration may touch the side edges but never enters the safe zone. Only artwork may bleed off the edges.
+- Side margins at least 24px (we use 28px). Same margins and the same type system on every slide.
+- The scoreboard sits in the top band: "ChatGPT" and "Claude" spelled out, numerals 20px or larger.
+
+### Hierarchy
+
+- No graphs or charts. Large typographic statistics instead ("12,847 vs 7,900"; "Claude won April and October. ChatGPT took the other ten."; two role titles instead of category bars).
+- One message or comparison per slide, under 25 words. Captions short and funny.
+- No unnecessary labels, borders, containers, vertical metadata or decorative text. At most one 12px footer line, never overlapping anything. The disclosure appears only on slide 01 and the share card.
 
 ### Type
 
-- Bold grotesk for display numerals and shouting words: Anton or Archivo (condensed, black weight).
-- Expressive editorial serif for headlines and attitude: Abril Fatface, DM Serif Display or Fraunces at black weight and high optical size. Pick one and keep it.
-- IBM Plex Mono, uppercase, wide tracking, for tiny poster metadata: slide number, "2 INKS: TEAL + ORANGE", dates, disclosure, data labels.
-- Tabular numerals for all figures. At most two display families per slide.
+- Fraunces (black weight, high optical size) for headlines and statements; Fraunces semibold for captions.
+- Anton for hero numerals.
+- IBM Plex Mono, uppercase, for 12px labels.
+- Floors at 390px width: supporting text at least 16px, labels at least 12px. Every word fully visible, never cropped.
+- Tabular numerals for all figures.
 
-### Print rendering techniques
+### Variety
 
-Stage 1 (static):
-- Paper: a subtle fibrous texture plus an SVG `feTurbulence` grain overlay, multiplied.
-- Ink layers: each ink is a separate layer with `mix-blend-mode: multiply`.
-- Registration: each ink layer sits 1 to 3 px off the others, with a different small offset per slide.
-- Halftone: dot screens built from radial gradients, SVG patterns or canvas, with dot size ramps for any gradient. No smooth gradients.
-- Ink density: solid fills are slightly patchy, driven by a noise mask. Edges get light roughness through `feDisplacementMap`.
-- Poster metadata strip on every slide in Plex Mono, like the small print on a real poster.
+- Slide backgrounds rotate between lime, pink, black and cream; no two neighboring slides share a background.
+- Each slide has its own artwork composition in its top and bottom bands, keeping halftone, overprint and slight misregistration.
 
-Stage 2 (motion): see section 6.
+### Accessibility
+
+- Real HTML text. The scoreboard announces changes through `aria-live`.
+- Visible focus on every control (pause/play, quote blur toggles, Save, Replay).
+- A visible pause state: the pause button turns into a play button labelled "Paused".
+- `prefers-reduced-motion` respected.
+
+### Avoid
+
+Dashboard layouts, charts, glassmorphism, rounded containers, drop shadows, emoji, photographs of real people, generic gradient blobs, any texture behind text.
 
 ## 4. Scoreboard
 
@@ -108,53 +117,56 @@ With the current data this comes out ChatGPT 4, Claude 2. The user may edit the 
 
 Slides 01, 02, 09, 10, 11 and 12 award nothing.
 
-## 5. The 13 slides (about 60 seconds)
+## 5. The 13 slides (about 76 seconds)
 
-Every slide is its own poster. Give each a different composition, a different ink pair and its own focal device. The notes below are direction, not pixel specs. Use the riso references for the feel.
+Every slide is at least 5 seconds, longer when it carries more words. Backgrounds rotate so no two neighbors match. Copy below is direction; numbers and user lines always come from `wrapped.json`.
 
-| # | Title | Dur |
-|---|---|---|
-| 01 | Playing Both Sides | 3s |
-| 02 | First Words | 3s |
-| 03 | Certified Yapper | 4s |
-| 04 | The Loyalty Crisis | 5s |
-| 05 | Neither of Us Sleeps | 4s |
-| 06 | The Unpaid Employees | 7s |
-| 07 | Two Different Personalities | 5s |
-| 08 | Final_Final_v27 | 4s |
-| 09 | The Cheating Receipts | 4s |
-| 10 | The AI Rebound | 5s |
-| 11 | You Really Typed That | 5s |
-| 12 | The Annual Performance Review | 6s |
-| 13 | And the Winner Is... | 5s |
+| # | Title | Background | Dur |
+|---|---|---|---|
+| 01 | Playing Both Sides | black | 6s |
+| 02 | First Words | cream | 6s |
+| 03 | Certified Yapper | black | 5s |
+| 04 | The Loyalty Crisis | lime | 6s |
+| 05 | Neither of Us Sleeps | black | 5s |
+| 06 | The Unpaid Employees | pink | 6s |
+| 07 | Two Different Personalities | cream | 6s |
+| 08 | Final_Final_v27 | lime | 6s |
+| 09 | The Cheating Receipts | black | 5s |
+| 10 | The AI Rebound | pink | 6s |
+| 11 | You Really Typed That | cream | 7s |
+| 12 | The Annual Performance Review | lime | 7s |
+| 13 | And the Winner Is... | black | 6s |
 
-**01 Playing Both Sides.** Inks: teal, orange, pink accent. A magazine-cover title: "Playing" in teal serif cropped by the left edge, "Both" in orange grotesk overprinting it, "Sides" bleeding off the bottom. A halftone half-sun overlaps both. Tiny mono footer carries the disclosure. Scoreboard appears at 0 to 0.
+**01 Playing Both Sides.** Title "Playing" (lime) "Both" (pink) "Sides" (cream), centered. Caption: "Two AIs. One questionable human." Disclosure as the footer. Scoreboard at 0 to 0. Art: an overprinted sun (lime disc, pink halftone) above; overlapping half-discs below.
 
-**02 First Words.** Inks: pink field, blue type, black rules. A cold open: the first message to each AI as a pull quote in huge serif, one cropped top, one cropped bottom, with date stamps in mono. A halftone speech-bubble silhouette sits behind. Uses `first_words`; falls back to `fallback_copy` when text is null. Tap to blur.
+**02 First Words.** The first message to each AI as two short centered quotes, each with "To ChatGPT" / "To Claude" and the date. Falls back to `fallback_copy` when text is null. Tap or press a quote to blur it. Art: speech bubbles.
 
-**03 Certified Yapper.** Inks: teal and orange. Two enormous condensed numerals, `totals.prompts`, offset and overprinting, one bleeding off the top right and one off the bottom left. Conversations and word counts as tiny mono captions. A halftone speech-mouth silhouette behind. Line: "Somewhere, a GPU remembers your name." Point.
+**03 Certified Yapper.** "12,847 vs 7,900" as stacked hero numerals (ChatGPT lime, Claude pink), each named. Caption: "Somewhere, a GPU remembers your name." Point.
 
-**04 The Loyalty Crisis.** Inks: teal, orange, pink marks. The chart is the poster: a full-bleed overprinting area chart of the twelve months, with month names set vertically in mono along one edge. Every crossover gets a pink ring. A serif headline, cropped, reads "The allegiances shifted." Point.
+**04 The Loyalty Crisis.** A typographic sentence built from `monthly_prompts`, for example "Claude won April and October. ChatGPT took the other ten." Caption: "Allegiances: flexible." Point.
 
-**05 Neither of Us Sleeps.** Inks: blue night field, pink, small teal and orange tags. A giant clock face cropped by the corner, drawn as a 24 hour halftone sunburst. The late-night percentages are huge serif numerals. Peak hours as small labels. Line: "Circadian rhythm has left the chat." Point.
+**05 Neither of Us Sleeps.** "28% vs 9%" of prompts after dark, side by side, named. Caption: "Circadian rhythm has left the chat." Art: moon and stars above, a halftone clock sunburst below. Point.
 
-**06 The Unpaid Employees.** Inks: yellow field, teal, orange. A classifieds-style "job listing" poster: the nine categories as stacked ink bands split between the two inks. Beat two: the bands regroup into the division of labor columns (ideation, execution, refinement). Point.
+**06 The Unpaid Employees.** Two role titles from each AI's biggest usage category, for example "ChatGPT: Head of Brainstorming" and "Claude: Head of Product Design". Caption: "Salary: zero. Hours: all of them." Point (categories won).
 
-**07 Two Different Personalities.** Inks: teal and orange, olive at the seam. A split poster printed in opposite inks, with type colliding at the seam. ChatGPT's side leads with its nickname in huge serif; Claude's side with its signature phrase in grotesk. Counts for "lol", "okay" and politeness run as tiny mono lists. Point on politeness rate.
+**07 Two Different Personalities.** ChatGPT's nickname for you ("Girlypop") against how every Claude chat starts ("okayyy so..."). Caption carries the politeness point: "ChatGPT got slightly more pleases." with both rates. Point.
 
-**08 Final_Final_v27.** Inks: purple, orange. A tower of file names: final, final_final, final_final_v2 and on up to v27, each line larger and darker, so overprint accumulates as versions pile up. Revision rates sit in a corner. Line: "You and the word final have a complicated relationship." Point.
+**08 Final_Final_v27.** Revision rates side by side, named. Caption: "You and the word final have a complicated relationship." Point.
 
-**09 The Cheating Receipts.** Inks: black, pink stamp, a little blue. A long thermal receipt strip, slightly rotated and cropped, listing the same-hour switches and fastest switch. A pink "PAID IN FULL" style stamp at an angle. Uses `shared.same_hour_switches` and `shared.fastest_switch_seconds`.
+**09 The Cheating Receipts.** "186" same-hour switches as the hero, "Fastest switch: 43 seconds" beneath. Art: a torn receipt edge, barcode and stamp.
 
-**10 The AI Rebound.** Inks: teal and orange with their olive overlap. A huge two-circle Venn cropped by the frame. The overlap carries the shared topics and the counts for same problem, second opinions and shared projects. Line: "The first opinion wasn't enough."
+**10 The AI Rebound.** "94 second opinions" as the hero, the shared topics as one line. Caption: "The first opinion wasn't enough." Art: overprinted Venn circles.
 
-**11 You Really Typed That.** Inks: pink, blue, black. Two paste-up quote cards stuck on a poster wall, each with a halftone silhouette of its subject (a little robot, a vending machine). Tap a card to blur. Defaults to blurred.
+**11 You Really Typed That.** The two unexpected prompts as quotes, blurred by default; tap or press to reveal. Art: a halftone robot and vending machine.
 
-**12 The Annual Performance Review.** Inks: teal and orange, with one extra accent each. Two magazine-cover portraits side by side: each AI's archetype for the user, its role title, and its achievements as printed stickers. Duotone illustration slots (section 8).
+**12 The Annual Performance Review.** "ChatGPT says you're The Chaotic Creative Director." / "Claude says you're The Art Director." Art: the archetype illustrations in the bottom band (section 8).
 
-**13 And the Winner Is...** Inks: yellow, pink, black with the side colors. The scoreboard becomes the poster: final tally, verdict, then the share card. Replay and Save buttons, hidden in record mode.
+**13 And the Winner Is...** Final score as hero numerals, the verdict line, then Save card and Replay buttons (hidden in record mode). Caption: "A point means more of you, not better."
 
 ## 6. Motion (stage 2)
+
+**Motion plan under design reset v2 (overrides anything below that conflicts):** expressive motion only in the top and bottom artwork bands, plus limited motion at the side edges. Nothing moves behind text or numbers in the safe zone; the safe zone background stays still. Numbers may count up in place. Transitions between slides may wipe or bleed through the bands but must leave each slide's safe zone clean and readable at rest. Pigment fields and halftone reveals apply to band artwork only. Respect `prefers-reduced-motion` with short fades.
+
 
 Treat every slide as an animated poster.
 
