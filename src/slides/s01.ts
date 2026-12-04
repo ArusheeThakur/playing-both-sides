@@ -27,7 +27,10 @@ export const s01: SlideDef = {
           h('span', { cls: 't-sides', anim: 'title-sides' }, rest.join(' '))),
         caption('Two AIs. One questionable human.'),
       ],
-      footer: h('p', { cls: 'footer', anim: 'disclosure' }, d.disclosure),
+      footer: h('div', { cls: 'foot' },
+        // Small swipe hint in the bottom band; hidden after the first interaction and in record mode.
+        h('p', { cls: 'swipe-hint label ui-only', anim: 'swipe-hint' }, h('span', { 'aria-hidden': 'true' }, '← '), 'Swipe left'),
+        h('p', { cls: 'footer', anim: 'disclosure' }, d.disclosure)),
     });
   },
 };

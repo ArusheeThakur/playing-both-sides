@@ -1,18 +1,16 @@
-// 07 Two Different Personalities. Cream.
+// 06 Two Different Personalities. Cream.
 import type { SlideDef } from '../engine/reel';
-import { h, numText } from '../engine/dom';
+import { h } from '../engine/dom';
 import { disc, htDisc, wave } from '../engine/art';
 import { caption, headline, poster, sideLabel } from './common';
 
-export const s07: SlideDef = {
-  id: '07', title: 'Two Different Personalities', duration: 6, bg: 'cream',
+export const s06: SlideDef = {
+  id: '06', title: 'Two Different Personalities', duration: 6, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     const pg = g.feedback.politeness_rate_percent, pc = c.feedback.politeness_rate_percent;
     const more = pg === null || pc === null ? null : pg > pc ? g.label : pc > pg ? c.label : null;
-    const politeness = more
-      ? `${more} got slightly more pleases: ${numText(pg, g.approximate, 2, '%')} vs ${numText(pc, c.approximate, 2, '%')}.`
-      : 'Equally polite to both. Suspicious.';
+    const politeness = more ? `${more} got more pleases.` : 'Equally polite to both. Suspicious.';
     return poster(ctx, {
       top: [
         disc(110, 'lime', { left: -20, top: 0 }, 'blob-lime'), disc(110, 'pink', { left: 50, top: 16 }, 'blob-pink'),

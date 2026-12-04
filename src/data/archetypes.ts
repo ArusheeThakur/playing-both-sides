@@ -2,6 +2,8 @@
 export interface Archetype { id: string; title: string; tagline: string; achievements: string[] }
 
 export const ARCHETYPES: Archetype[] = [
+  { id: 'chaotic-visionary', title: 'The Chaotic Visionary', tagline: 'Ten ideas before breakfast. Three of them are brilliant.', achievements: ['Idea Factory', 'Scope Creep Enabler', 'One Last Thing'] },
+  { id: 'relentless-perfectionist', title: 'The Relentless Perfectionist', tagline: 'It was perfect. And then you changed it. Twice.', achievements: ['Final_v27', 'Revision Royalty', 'Pixel Inspector'] },
   { id: 'chaotic-creative-director', title: 'The Chaotic Creative Director', tagline: 'Came with an idea. Left with a visual system and a release checklist.', achievements: ['Scope Creep Enabler', 'Brainstorming Bestie', 'One Last Thing'] },
   { id: 'art-director', title: 'The Art Director', tagline: 'Asks for options. Picks by taste. Calls out the cringe.', achievements: ['Pick One Already', 'Cringe Detector', 'Vibe Check Veteran'] },
   { id: 'architect', title: 'The Architect', tagline: 'Came for an answer. Left with an entire system.', achievements: ['Scope Creep CEO', 'Certified Builder', 'One More Feature'] },

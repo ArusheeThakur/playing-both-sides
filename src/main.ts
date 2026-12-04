@@ -12,9 +12,8 @@ import { SLIDES } from './slides';
 
 const params = new URLSearchParams(location.search);
 const record = params.get('record') === '1';
-// Dev helpers for screenshots: ?slide=N jumps to a slide, ?pause=1 starts paused.
+// Dev helper for screenshots: ?slide=N opens a slide.
 const start = Math.max(0, Number(params.get('slide') ?? 1) - 1) || 0;
-const paused = params.get('pause') === '1';
 
 injectDefs();
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -31,9 +30,9 @@ window.addEventListener('resize', () => {
 async function boot() {
   await document.fonts.ready;
   H = fitStage(stage).H;
-  // Record mode: hold on bare paper for 1.5 s, then play every slide on its timer with no UI.
+  // Record mode: hold on bare paper for 1.5 s, then autoplay every slide on its duration with no UI.
   if (record) await new Promise((r) => setTimeout(r, 1500));
-  reel = new Reel({ stage, app, slides: SLIDES, data: DATA, H, record, start: record ? 0 : start, paused: !record && paused });
+  reel = new Reel({ stage, app, slides: SLIDES, data: DATA, H, record, start: record ? 0 : start });
   (window as unknown as { reel: Reel }).reel = reel;
   document.addEventListener('reel:replay', () => reel?.replay());
   app.dataset.ready = 'true';

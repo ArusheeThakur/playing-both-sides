@@ -1,11 +1,11 @@
-// 09 The Cheating Receipts. Black.
+// 08 The Cheating Receipts. Black.
 import type { SlideDef } from '../engine/reel';
 import { h, num } from '../engine/dom';
 import { ht, rect, ring } from '../engine/art';
 import { caption, headline, poster } from './common';
 
-export const s09: SlideDef = {
-  id: '09', title: 'The Cheating Receipts', duration: 5, bg: 'black',
+export const s08: SlideDef = {
+  id: '08', title: 'The Cheating Receipts', duration: 5, bg: 'black',
   build(ctx) {
     const { shared: s, platforms: { chatgpt: g, claude: c } } = ctx.data;
     const approx = g.approximate || c.approximate;
@@ -28,7 +28,7 @@ export const s09: SlideDef = {
       content: [
         headline(['The cheating receipts']),
         h('div', { cls: 'stat', anim: 'switches' }, num(s.same_hour_switches, approx, { anim: 'num-switches', cls: 'hero-num' }), h('p', { cls: 'label' }, 'Same-hour switches')),
-        caption(fastest === null ? 'Receipt pending.' : `Fastest switch: ${approx ? '~' : ''}${Math.round(fastest)} seconds.`),
+        caption(fastest === null ? 'Receipt pending.' : `Fastest betrayal: ${Math.round(fastest)} seconds.`),
       ],
     });
   },

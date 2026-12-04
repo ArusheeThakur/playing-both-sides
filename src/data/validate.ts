@@ -48,7 +48,6 @@ export function normalize(raw: unknown): { data: Wrapped; warnings: string[] } {
     const path = `platforms.${id}`;
     const t = obj(p.totals, `${path}.totals`);
     const fb = obj(p.feedback, `${path}.feedback`);
-    const fw = obj(p.first_words, `${path}.first_words`);
     const up = obj(p.unexpected_prompt, `${path}.unexpected_prompt`);
     const status = str(p.data_status, `${path}.data_status`) ?? '';
     return {
@@ -79,15 +78,9 @@ export function normalize(raw: unknown): { data: Wrapped; warnings: string[] } {
         praise_rate_percent: num(fb.praise_rate_percent, `${path}.feedback.praise_rate_percent`),
         politeness_rate_percent: num(fb.politeness_rate_percent, `${path}.feedback.politeness_rate_percent`),
       },
-      first_words: {
-        text: str(fw.text, `${path}.first_words.text`),
-        date: str(fw.date, `${path}.first_words.date`),
-        paraphrase: bool(fw.paraphrase, true),
-        fallback_copy: str(fw.fallback_copy, `${path}.first_words.fallback_copy`),
-        blur: bool(fw.blur, false),
-      },
       unexpected_prompt: {
         text: str(up.text, `${path}.unexpected_prompt.text`),
+        caption: str(up.caption, `${path}.unexpected_prompt.caption`),
         paraphrase: bool(up.paraphrase, true),
         blur: bool(up.blur, true),
       },

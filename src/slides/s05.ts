@@ -1,4 +1,4 @@
-// 06 The Unpaid Employees. Pink. Two role titles from each AI's biggest usage category.
+// 05 The Unpaid Employees. Pink. Each AI's role from the data (falls back to its biggest usage category).
 import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { htDisc, rect } from '../engine/art';
@@ -20,11 +20,11 @@ export function topRole(p: Platform): string {
   return best ? TITLES[best] : 'General Assistant';
 }
 
-export const s06: SlideDef = {
-  id: '06', title: 'The Unpaid Employees', duration: 6, bg: 'pink',
+export const s05: SlideDef = {
+  id: '05', title: 'The Unpaid Employees', duration: 6, bg: 'pink',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
-    const role = (id: Side, p: Platform) => h('div', { cls: 'role', anim: `role-${id}` }, sideLabel(id, p.label), h('p', { cls: 'role-title', anim: `role-${id}-title` }, topRole(p)));
+    const role = (id: Side, p: Platform) => h('div', { cls: 'role', anim: `role-${id}` }, sideLabel(id, p.label), h('p', { cls: 'role-title', anim: `role-${id}-title` }, p.role ?? topRole(p)));
     // Badges on lanyards (top), tear-off tabs (bottom).
     const badges = [0, 1, 2].map((i) => [
       rect(2, 40, 'black', { left: 70 + i * 110, top: 0 }),

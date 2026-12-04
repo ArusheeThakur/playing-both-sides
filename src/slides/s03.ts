@@ -1,9 +1,9 @@
-// 04 The Loyalty Crisis. Lime. A typographic sentence instead of a chart.
+// 03 The Loyalty Crisis. Lime. A typographic sentence instead of a chart.
 import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { disc, htDisc, star, wave } from '../engine/art';
 import { MONTHS } from '../data/types';
-import { caption, headline, poster } from './common';
+import { headline, poster } from './common';
 
 const FULL: Record<string, string> = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -25,8 +25,8 @@ export function loyaltySentence(gm: Record<string, number | null>, cm: Record<st
   return `${fewL} won ${list(few)}. ${manyL} took the other ${WORDS[many.length]}.${tieTxt}`;
 }
 
-export const s04: SlideDef = {
-  id: '04', title: 'The Loyalty Crisis', duration: 6, bg: 'lime',
+export const s03: SlideDef = {
+  id: '03', title: 'The Loyalty Crisis', duration: 6, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     return poster(ctx, {
@@ -42,7 +42,6 @@ export const s04: SlideDef = {
       content: [
         headline(['The loyalty crisis']),
         h('p', { cls: 'statement', anim: 'statement' }, loyaltySentence(g.monthly_prompts, c.monthly_prompts, g.label, c.label)),
-        caption('Allegiances: flexible.'),
       ],
     });
   },

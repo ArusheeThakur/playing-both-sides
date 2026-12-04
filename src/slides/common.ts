@@ -38,10 +38,10 @@ import { num } from '../engine/dom';
 import type { Platform } from '../data/types';
 
 /** One side of a head-to-head stat: big number in the side color (where the rules allow), name + label beneath. */
-export function stat(id: Side, p: Platform, value: number | null, label: string, o: { digits?: number; suffix?: string; size?: number } = {}) {
+export function stat(id: Side, p: Platform, value: number | null, label: string, o: { digits?: number; suffix?: string; size?: number; sep?: string } = {}) {
   return h('div', { cls: `stat stat--${id}`, anim: `stat-${id}` },
     num(value, p.approximate, { digits: o.digits, suffix: o.suffix, anim: `num-${id}`, cls: `stat-num side-${id} is-display` }),
-    sideLabel(id, label ? `${p.label} · ${label}` : p.label, `label-${id}`));
+    sideLabel(id, label ? `${p.label}${o.sep ?? ' · '}${label}` : p.label, `label-${id}`));
 }
 
 /** Two stats side by side, or stacked with "vs" between. */

@@ -1,10 +1,10 @@
-// 05 Neither of Us Sleeps. Black.
+// 04 Neither of Us Sleeps. Black.
 import type { SlideDef } from '../engine/reel';
 import { disc, ht, ring, star } from '../engine/art';
 import { caption, duo, headline, poster, stat } from './common';
 
-export const s05: SlideDef = {
-  id: '05', title: 'Neither of Us Sleeps', duration: 5, bg: 'black',
+export const s04: SlideDef = {
+  id: '04', title: 'Neither of Us Sleeps', duration: 5, bg: 'black',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     return poster(ctx, {
@@ -29,8 +29,8 @@ export const s05: SlideDef = {
       ],
       content: [
         headline(['Neither of us sleeps']),
-        duo(stat('chatgpt', g, g.late_night_percent, '', { suffix: '%' }), stat('claude', c, c.late_night_percent, '', { suffix: '%' }), 'row', 84),
-        caption('Share of prompts after dark. Circadian rhythm has left the chat.'),
+        duo(stat('chatgpt', g, g.late_night_percent, 'after dark', { suffix: '%', sep: ' ' }), stat('claude', c, c.late_night_percent, 'after dark', { suffix: '%', sep: ' ' }), 'row', 84),
+        caption('Circadian rhythm has left the chat.'),
       ],
     });
   },

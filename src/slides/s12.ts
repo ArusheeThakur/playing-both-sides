@@ -1,12 +1,12 @@
-// 13 And the Winner Is... Black. The scoreboard becomes the poster.
+// 12 And the Winner Is... Black. The scoreboard becomes the poster.
 import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { disc, ht, star } from '../engine/art';
 import { drawShareCard, verdictLine } from '../engine/sharecard';
 import { caption, duo, headline, poster, sideLabel } from './common';
 
-export const s13: SlideDef = {
-  id: '13', title: 'And the Winner Is...', duration: 6, bg: 'black', hideScoreboard: true,
+export const s12: SlideDef = {
+  id: '12', title: 'And the Winner Is...', duration: 6, bg: 'black', hideScoreboard: true,
   build(ctx) {
     const d = ctx.data, s = ctx.finalScore;
     const side = (id: 'chatgpt' | 'claude') => h('div', { cls: `stat stat--${id}`, anim: `final-${id}` },
@@ -35,7 +35,7 @@ export const s13: SlideDef = {
         headline(['And the winner is...']),
         duo(side('chatgpt'), side('claude'), 'row', 150),
         h('p', { cls: 'verdict', anim: 'verdict' }, verdictLine(d, s)),
-        caption('A point means more of you, not better.'),
+        caption('More of you, not better.'),
       ],
       footer: h('div', { cls: 'actions', anim: 'actions' },
         button('Save card', '', save, 'btn-save'),

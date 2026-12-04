@@ -1,4 +1,4 @@
-// 11 You Really Typed That. Cream. Quotes blurred by default.
+// 10 You Really Typed This. Cream. Quotes blurred by default.
 import type { SlideDef } from '../engine/reel';
 import { quoteToggle } from '../engine/reel';
 import { h } from '../engine/dom';
@@ -24,14 +24,15 @@ const vending = (x: CanvasRenderingContext2D) => {
   for (let r = 0; r < 4; r++) for (let col = 0; col < 3; col++) { x.beginPath(); x.arc(34 + col * 18, 26 + r * 21, 6, 0, Math.PI * 2); x.fill(); }
 };
 
-export const s11: SlideDef = {
-  id: '11', title: 'You Really Typed That', duration: 7, bg: 'cream',
+export const s10: SlideDef = {
+  id: '10', title: 'You Really Typed This', duration: 7, bg: 'cream',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     const q = (id: Side, p: typeof g) => h('div', { cls: 'quote-block', anim: `quote-${id}` },
       sideLabel(id, `You really typed this to ${p.label}`),
       quoteToggle(h('p', { cls: 'quote blur-target', anim: `quote-${id}-text`, style: 'font-size:26px' }, p.unexpected_prompt.text ? `“${p.unexpected_prompt.text}”` : 'Nothing to see here.'),
-        p.unexpected_prompt.blur, `Prompt typed to ${p.label}`));
+        p.unexpected_prompt.blur, `Prompt typed to ${p.label}`),
+      p.unexpected_prompt.caption ? h('p', { cls: 'quote-caption', anim: `quote-${id}-caption` }, p.unexpected_prompt.caption) : null);
     return poster(ctx, {
       top: [
         rect(90, 22, 'pink', { left: 30, top: 18 }, 'tape-1', 'rotate:-14deg;opacity:.85'),
@@ -46,7 +47,7 @@ export const s11: SlideDef = {
       content: [
         q('chatgpt', g),
         q('claude', c),
-        h('p', { cls: 'label hint ui-only' }, 'Tap a quote to reveal it'),
+        h('p', { cls: 'label hint ui-only' }, 'Tap to reveal.'),
       ],
     });
   },

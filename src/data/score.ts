@@ -36,12 +36,12 @@ export function rounds(d: Wrapped): Round[] {
   const [mg, mc] = monthsWon(d);
   const [cg, cc] = categoriesWon(d);
   return [
-    { slide: '03', metric: 'totals.prompts', a: g.totals.prompts, b: c.totals.prompts },
-    { slide: '04', metric: 'months won', a: mg, b: mc },
-    { slide: '05', metric: 'late_night_percent', a: g.late_night_percent, b: c.late_night_percent },
-    { slide: '06', metric: 'categories won', a: cg, b: cc },
-    { slide: '07', metric: 'politeness_rate_percent', a: g.feedback.politeness_rate_percent, b: c.feedback.politeness_rate_percent },
-    { slide: '08', metric: 'revision_rate_percent', a: g.feedback.revision_rate_percent, b: c.feedback.revision_rate_percent },
+    { slide: '02', metric: 'totals.prompts', a: g.totals.prompts, b: c.totals.prompts },
+    { slide: '03', metric: 'months won', a: mg, b: mc },
+    { slide: '04', metric: 'late_night_percent', a: g.late_night_percent, b: c.late_night_percent },
+    { slide: '05', metric: 'categories won', a: cg, b: cc },
+    { slide: '06', metric: 'politeness_rate_percent', a: g.feedback.politeness_rate_percent, b: c.feedback.politeness_rate_percent },
+    { slide: '07', metric: 'revision_rate_percent', a: g.feedback.revision_rate_percent, b: c.feedback.revision_rate_percent },
   ].map((r) => ({ ...r, winner: higher(r.a, r.b) }));
 }
 

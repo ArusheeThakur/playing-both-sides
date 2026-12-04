@@ -39,15 +39,15 @@ const nf = new Intl.NumberFormat('en-US');
 export const fmt = (n: number | null, digits = 0): string =>
   n === null ? '—' : digits ? n.toFixed(digits) : nf.format(Math.round(n));
 
-/** A number with an optional small "~" for approximate values. Null renders as an em dash. */
+/** A number. Approximate values keep their data flag but display plainly (the disclosure covers them). Null renders as an em dash. */
 export function num(n: number | null, approx: boolean, opts: { digits?: number; suffix?: string; anim?: string; cls?: string } = {}): HTMLElement {
   const el = h('span', { cls: `num ${opts.cls ?? ''}`.trim(), anim: opts.anim });
-  if (approx && n !== null) el.append(h('span', { cls: 'approx' }, '~'));
+  void approx;
   el.append(fmt(n, opts.digits));
   if (opts.suffix && n !== null) el.append(h('span', { cls: 'num-suffix' }, opts.suffix));
   return el;
 }
 
 /** Plain-text version for mono captions. */
-export const numText = (n: number | null, approx: boolean, digits = 0, suffix = '') =>
-  n === null ? '—' : `${approx ? '~' : ''}${fmt(n, digits)}${suffix}`;
+export const numText = (n: number | null, _approx: boolean, digits = 0, suffix = '') =>
+  n === null ? '—' : `${fmt(n, digits)}${suffix}`;

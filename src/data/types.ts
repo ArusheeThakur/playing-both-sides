@@ -13,7 +13,6 @@ export type Labor = (typeof LABOR)[number];
 
 export type N = number | null;
 
-export interface Quote { text: string | null; date: string | null; paraphrase: boolean; fallback_copy: string | null; blur: boolean }
 
 export interface Platform {
   label: string;
@@ -32,8 +31,7 @@ export interface Platform {
     revisions: N; corrections: N; praise: N;
     revision_rate_percent: N; correction_rate_percent: N; praise_rate_percent: N; politeness_rate_percent: N;
   };
-  first_words: Quote;
-  unexpected_prompt: { text: string | null; paraphrase: boolean; blur: boolean };
+  unexpected_prompt: { text: string | null; caption: string | null; paraphrase: boolean; blur: boolean };
   nickname: string | null;
   signature_phrase: string | null;
   archetype: string | null;

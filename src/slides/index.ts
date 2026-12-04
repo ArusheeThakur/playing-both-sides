@@ -11,6 +11,5 @@ import { s09 } from './s09';
 import { s10 } from './s10';
 import { s11 } from './s11';
 import { s12 } from './s12';
-import { s13 } from './s13';
 
-export const SLIDES: SlideDef[] = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13];
+export const SLIDES: SlideDef[] = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12];

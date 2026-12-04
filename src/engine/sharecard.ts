@@ -6,7 +6,7 @@ import { verdict } from '../data/score';
 import { archetype } from '../data/archetypes';
 import { halftone, inkHex, type Ink } from './print';
 import { numText } from './dom';
-import { artUrl } from '../slides/s12';
+import { artUrl } from '../slides/s11';
 
 const W = 1080, H = 1350, M = 80;
 

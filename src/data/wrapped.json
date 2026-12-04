@@ -5,7 +5,7 @@
     "timezone": "America/Indiana/Indianapolis",
     "owner_name": null,
     "data_status": "illustrative_mock_statistics",
-    "disclosure": "Unofficial creative retrospective. Numerical statistics are illustrative; qualitative insights draw on selected conversations."
+    "disclosure": "Unofficial. Numbers are illustrative."
   },
   "platforms": {
     "chatgpt": {
@@ -49,21 +49,15 @@
         "revision_rate_percent": 6.59, "correction_rate_percent": 2.54,
         "praise_rate_percent": 3.21, "politeness_rate_percent": 2.23
       },
-      "first_words": {
-        "text": "Can we skip the blank slate?",
-        "date": "2026-01-19",
-        "paraphrase": true,
-        "fallback_copy": null,
-        "blur": false
-      },
       "unexpected_prompt": {
-        "text": "Make the AI a cute little robot and show how I treat it.",
+        "text": "Using Inter, DM Sans or Instrument Serif is a sign of AI.",
+        "caption": "Asking AI to stop looking like AI.",
         "paraphrase": true,
         "blur": true
       },
       "nickname": "Girlypop",
       "signature_phrase": null,
-      "archetype": "chaotic-creative-director",
+      "archetype": "chaotic-visionary",
       "role": "Chief Brainstorming Officer",
       "extra_roles": ["Brainstorming Bestie", "Professional Scope Creep Enabler"]
     },
@@ -115,21 +109,15 @@
         "revision_rate_percent": 9.14, "correction_rate_percent": 2.51,
         "praise_rate_percent": 3.65, "politeness_rate_percent": 2.08
       },
-      "first_words": {
-        "text": null,
-        "date": "2026-03",
-        "paraphrase": true,
-        "fallback_copy": "March. The capstone had questions.",
-        "blur": false
-      },
       "unexpected_prompt": {
-        "text": "A vending machine that hands out compliments depending on your mood.",
+        "text": "Can you make this feel more like a mood and less like a layout?",
+        "caption": null,
         "paraphrase": true,
         "blur": true
       },
       "nickname": null,
       "signature_phrase": "okayyy so...",
-      "archetype": "art-director",
+      "archetype": "relentless-perfectionist",
       "role": "Chief Taste Officer",
       "extra_roles": ["Cringe Detector", "Honest Critic"]
     }

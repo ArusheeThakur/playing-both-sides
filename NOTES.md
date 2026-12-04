@@ -81,3 +81,26 @@ Replaces the Stage 1 riso look. SPEC.md sections 3 and 5 are rewritten; section 
 ### Known issues / open
 - Offline service worker and long-press save are still open (see Stage 1).
 - Motion is stage 2.
+
+## Manual navigation, copy trim, slide removal
+SPEC.md updated first (sections 1, 2, 3 accessibility, 4, 5, 6 and 8).
+
+### Decisions
+- No auto-advance outside `?record=1`. Swipe (40 px, or a flick faster than about 0.45 px/ms over the last 100 ms), tap zones, Right arrow or Space for next, Left arrow for back. The slide follows the finger with the neighbor peeking in; it settles in 260 ms (instantly under reduced motion). The ends rubber-band. `#app` uses `touch-action: none` so the browser does not claim horizontal pans.
+- Pause control and press-and-hold removed. The `?pause=1` dev flag is gone; `?slide=N` stays.
+- The step indicator fills segments up to and including the current slide.
+- Scoreboard: always shows the running total for the current slide. The "+1" stamp and the "Point to ..." announcement appear only on a slide's first visit; revisits announce just the score. Replay clears the visit history. Slides get `is-entered` on first activation and the stage fires a `slide:enter` event (`{ index, id, first }`) for stage 2 motion.
+- Slide 01 hint reads "← Swipe left", a small black pill at the bottom of the bottom band. It hides after the first pointer or key interaction and in record mode.
+- "First words" removed (slide, `first_words` data, type, validator, SPEC). Slides renumbered 01 to 12; point rounds now sit on 02 to 07 and still total ChatGPT 4, Claude 2. The brief said "11 slides", but removing one of 13 leaves 12, and every other slide in the copy list was kept.
+- Certified Yapper moved from black to cream, because without slide 02 it would have sat next to the black title slide. On cream the ChatGPT number is black (no lime text on cream) and Claude stays pink.
+- `meta.disclosure` is now "Unofficial. Numbers are illustrative."; slide 01's footer is one line.
+- "~" is no longer displayed anywhere (slides and share card). `approximate` flags stay in the data and the validator.
+- Roles come from each platform's `role` field ("Chief Brainstorming Officer", "Chief Taste Officer"). The biggest-category title is only a fallback.
+- Slide 10 quotes come from `unexpected_prompt.text`; a new optional `unexpected_prompt.caption` field holds "Asking AI to stop looking like AI." It sits under the ChatGPT quote, unblurred. Per-quote labels "You really typed this to ChatGPT/Claude" are kept (the second brief asked to keep them); the only hint is "Tap to reveal." The quotes fit in three lines each at 26px, so no size step was needed.
+- Slide 10 has 33 words in its safe zone, above the 25-word rule. That is the exact copy requested (two quotes plus a caption), so it is a deliberate exception.
+- Archetypes: new catalog entries `chaotic-visionary` ("The Chaotic Visionary") and `relentless-perfectionist` ("The Relentless Perfectionist"), with new taglines. The "The" prefix matches the rest of the catalog. Their placeholder art is copied from the previous two.
+
+### Tested
+- Rules checker at 390x844 and 1080x1920: only the slide 10 word count flags. Screenshots reviewed.
+- Touch emulation (Playwright, hasTouch, CDP touch events): drag follows the finger (current slide at -100 px, next at +290 px), swipe left and right, a slow 25 px drag snaps back, a 30 px flick in 30 ms advances, both ends hold, tap zones work, quote taps reveal without advancing, Save downloads without advancing, Replay returns to 01, the hint hides after the first touch, no auto-advance after 7 s, no re-award on revisit. No console errors.
+- Record mode: 12 slides at their durations, about 71 s, no UI visible.

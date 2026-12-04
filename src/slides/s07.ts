@@ -1,11 +1,11 @@
-// 08 Final_Final_v27. Lime.
+// 07 Final_Final_v27. Lime.
 import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { htDisc, rect } from '../engine/art';
 import { caption, duo, poster, stat } from './common';
 
-export const s08: SlideDef = {
-  id: '08', title: 'Final_Final_v27', duration: 6, bg: 'lime',
+export const s07: SlideDef = {
+  id: '07', title: 'Final_Final_v27', duration: 6, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     // Files piling up: a growing staircase of pages, pink over black outlines.
@@ -17,7 +17,8 @@ export const s08: SlideDef = {
       content: [
         h('h2', { cls: 'headline', anim: 'headline', style: 'font-family:var(--font-grotesk);font-weight:400;font-size:54px;letter-spacing:0' }, 'final_final_v27'),
         duo(stat('chatgpt', g, g.feedback.revision_rate_percent, '', { digits: 2, suffix: '%' }), stat('claude', c, c.feedback.revision_rate_percent, '', { digits: 2, suffix: '%' }), 'row', 58),
-        caption('Revision rates. You and the word “final” have a complicated relationship.'),
+        h('p', { cls: 'label', anim: 'revision-label' }, 'Revision rate'),
+        caption('You and the word “final” have a complicated relationship.'),
       ],
     });
   },
