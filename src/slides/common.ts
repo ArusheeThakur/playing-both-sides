@@ -2,6 +2,7 @@
 import type { SlideCtx } from '../engine/reel';
 import { h } from '../engine/dom';
 import type { Ink } from '../engine/print';
+import { pigmentField, type Recipe } from '../engine/pigment';
 
 export type Side = 'chatgpt' | 'claude';
 
@@ -61,3 +62,9 @@ export function stamped(winner: Side | 'tie' | 'complicated' | null | undefined,
 export const duo = (a: HTMLElement, b: HTMLElement, layout: 'row' | 'stack', size: number) =>
   h('div', { cls: `duo duo--${layout}`, anim: 'duo', style: `--num:${size}px` }, a,
     layout === 'stack' ? h('span', { cls: 'duo-vs', 'aria-hidden': 'true' }, 'vs') : null, b);
+
+/** Both bands' pigment fields for a slide. The round winner (or an explicit one) is weighted up in the art. */
+export function bands(ctx: SlideCtx, recipe: Recipe, winner: Side | 'tie' | 'complicated' | null = ctx.round?.winner ?? null) {
+  const o = { ...recipe, bg: ctx.bg, H: ctx.H, winner, id: `s${ctx.id}` };
+  return { top: pigmentField({ ...o, band: 'top' }), bottom: pigmentField({ ...o, band: 'bottom' }) };
+}

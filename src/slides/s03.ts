@@ -1,9 +1,8 @@
 // 03 The Loyalty Crisis. Lime. A typographic sentence instead of a chart.
 import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
-import { disc, htDisc, star, wave } from '../engine/art';
 import { MONTHS } from '../data/types';
-import { duo, headline, poster, sideLabel, stamped, type Side } from './common';
+import { duo, headline, poster, sideLabel, stamped, type Side, bands } from './common';
 import { monthsWon } from '../data/score';
 
 const FULL: Record<string, string> = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
@@ -30,16 +29,10 @@ export const s03: SlideDef = {
   id: '03', title: 'The Loyalty Crisis', duration: 5, bg: 'lime',
   build(ctx) {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
+    const art = bands(ctx, { seed: 3, kinds: ['blob', 'dots', 'ring'] });
     return poster(ctx, {
-      top: [
-        wave(460, 70, 'black', { left: -30, top: 4 }, { amp: 18, waves: 2, stroke: 10, anim: 'wave-black' }),
-        wave(460, 70, 'pink', { left: -40, top: 8 }, { amp: 18, waves: 2, stroke: 14, phase: Math.PI, anim: 'wave-pink' }),
-      ],
-      bottom: [
-        htDisc(260, 'pink', { left: -40, top: 24 }, { cell: 8, inner: 1, outer: .5, anim: 'half-pink' }),
-        disc(200, 'black', { right: -50, top: 60 }, 'half-black'),
-        star(40, 'pink', { right: 120, top: 26 }, 15), star(26, 'black', { left: 200, top: 18 }, -8),
-      ],
+      top: art.top,
+      bottom: art.bottom,
       content: [
         headline(['The loyalty crisis']),
         h('p', { cls: 'statement', anim: 'statement' }, loyaltySentence(g.monthly_prompts, c.monthly_prompts, g.label, c.label)),

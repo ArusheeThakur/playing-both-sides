@@ -24,9 +24,9 @@ export function buildEntrance(slide: HTMLElement, award: () => void): gsap.core.
   const fade = (targets: Element[], at: number, stagger = rm ? 0.03 : 0.08) =>
     targets.length && tl.fromTo(targets, rm ? { opacity: 0 } : { opacity: 0, y: 14 }, { opacity: 1, ...(rm ? {} : { y: 0 }), stagger, clearProps: CLEAR }, at);
 
-  // 1. Band art: pops in from each shape's own center.
+  // 1. Band art shifts in with the same ease and duration as the text, so art and type read as one motion.
   const art = q('.band > *');
-  if (art.length) tl.fromTo(art, rm ? { opacity: 0 } : { opacity: 0, scale: 0.9 }, { opacity: 1, ...(rm ? {} : { scale: 1 }), stagger: rm ? 0.02 : 0.04, clearProps: CLEAR }, 0);
+  if (art.length) tl.fromTo(art, rm ? { opacity: 0 } : { opacity: 0, x: 28 }, { opacity: 1, ...(rm ? {} : { x: 0 }), stagger: rm ? 0.02 : 0.03, clearProps: CLEAR }, 0);
 
   // 2. Headline lines (and the title words on 01) rise in behind a soft mask that moves with them.
   const heads = [...q('.safe .headline .line, .safe .title > span'), ...q('.safe .headline').filter((h) => !h.querySelector('.line'))];
@@ -91,3 +91,28 @@ export function buildEntrance(slide: HTMLElement, award: () => void): gsap.core.
 
   return tl;
 }
+
+/**
+ * Idle drift for band shapes: each shape's inner SVG wanders a few px (and up to 2 degrees) on a 10 to 20 s loop.
+ * Transform-only on its own layer. One timeline per slide, playing only while the slide is active.
+ * Reduced motion: no drift at all.
+ */
+const drifts = new WeakMap<HTMLElement, gsap.core.Timeline>();
+export function setDrift(slide: HTMLElement, on: boolean) {
+  let tl = drifts.get(slide);
+  if (!tl) {
+    if (!on || reducedMotion()) return;
+    tl = gsap.timeline({ paused: true });
+    slide.querySelectorAll<SVGElement>('.band .pg > svg, .band .mark > svg').forEach((el, i) => {
+      const k = (i * 7919) % 97 / 97; // stable per-shape variety
+      const half = 5 + k * 5;          // yoyo: full loop = 2 x half = 10 to 20 s
+      tl!.fromTo(el, { x: 0, y: 0, rotation: 0 }, {
+        x: (k < 0.5 ? -1 : 1) * (3 + k * 5), y: (i % 2 ? -1 : 1) * (2 + (1 - k) * 4), rotation: (k - 0.5) * 4,
+        duration: half, ease: 'sine.inOut', repeat: -1, yoyo: true,
+      }, -k * half); // start mid-loop so shapes are out of phase
+    });
+    drifts.set(slide, tl);
+  }
+  if (on) tl.play(); else tl.pause();
+}
+export function killDrift(slide: HTMLElement) { drifts.get(slide)?.kill(); drifts.delete(slide); }

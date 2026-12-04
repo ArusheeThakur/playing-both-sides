@@ -1,12 +1,12 @@
 // Share card: 1080x1350 (4:5) PNG. Black stock, lime for ChatGPT, pink for Claude, cream type.
-// Title, final score, verdict, both archetypes with illustrations, two headline stats, disclosure.
+// Title, final score, verdict, both archetypes with their marks, two headline stats.
 import type { Wrapped } from '../data/types';
 import type { Score } from '../data/score';
 import { verdict } from '../data/score';
 import { archetype } from '../data/archetypes';
 import { halftone, inkHex, type Ink } from './print';
 import { numText } from './dom';
-import { artUrl } from '../slides/s11';
+import { markSvg } from './marks';
 
 const W = 1080, H = 1350, M = 80;
 
@@ -14,14 +14,9 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 }
 
-async function tinted(id: string | null, ink: Ink, size: number): Promise<HTMLCanvasElement | null> {
-  const img = (await loadImage(artUrl(id))) ?? (await loadImage(artUrl(null)));
-  if (!img) return null;
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const x = c.getContext('2d')!;
-  x.drawImage(img, 0, 0, size, size);
-  x.globalCompositeOperation = 'source-in'; x.fillStyle = inkHex(ink); x.fillRect(0, 0, size, size);
-  return c;
+/** An archetype mark rasterized from its SVG (a data URL, no fetch). */
+async function markImage(id: string | null, ink: Ink, size: number): Promise<HTMLImageElement | null> {
+  return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markSvg(id, inkHex(ink), inkHex('cream'), size))}`);
 }
 
 function wrapText(x: CanvasRenderingContext2D, text: string, maxW: number): string[] {
@@ -60,7 +55,7 @@ export async function drawShareCard(d: Wrapped, score: Score): Promise<HTMLCanva
   ax.drawImage(dots, 230, 10, 280, 280);
   x.drawImage(art, W - 470, -80);
 
-  x.fillStyle = cream; x.font = mono(22); x.fillText(`AN UNOFFICIAL ${d.year ?? ''} AI WRAPPED`, M, 96);
+  x.fillStyle = cream; x.font = mono(22); x.fillText(`${d.year ?? ''} AI WRAPPED`.trim(), M, 96);
   x.font = '900 150px Fraunces'; x.fillStyle = lime; x.fillText('Playing', M - 6, 290);
   x.font = '400 170px Anton'; x.fillStyle = pink; x.fillText('BOTH', M, 450);
   x.font = 'italic 900 150px Fraunces'; x.fillStyle = cream; x.fillText('Sides', M + 330, 450);
@@ -77,7 +72,7 @@ export async function drawShareCard(d: Wrapped, score: Score): Promise<HTMLCanva
 
   // Archetypes.
   const col = async (p: typeof g, ink: Ink, left: number) => {
-    const t = await tinted(p.archetype, ink, 130);
+    const t = await markImage(p.archetype, ink, 130);
     if (t) x.drawImage(t, left, 960, 130, 130);
     x.fillStyle = inkHex(ink); x.font = '900 34px Fraunces';
     wrapText(x, archetype(p.archetype)?.title ?? 'Unclassified', 290).forEach((l, i) => x.fillText(l, left + 146, 994 + i * 38));
@@ -89,9 +84,5 @@ export async function drawShareCard(d: Wrapped, score: Score): Promise<HTMLCanva
   x.fillText(`PROMPTS   ${numText(g.totals.prompts, g.approximate)} VS ${numText(cl.totals.prompts, cl.approximate)}`, M, 1170);
   x.fillText(`AFTER DARK   ${numText(g.late_night_percent, g.approximate, 0, '%')} VS ${numText(cl.late_night_percent, cl.approximate, 0, '%')}`, M, 1210);
 
-  // Disclosure.
-  x.font = mono(18); x.globalAlpha = .85;
-  wrapText(x, d.disclosure, W - 2 * M).forEach((l, i) => x.fillText(l, M, 1270 + i * 26));
-  x.globalAlpha = 1;
   return c;
 }

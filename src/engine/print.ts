@@ -1,4 +1,4 @@
-// Print helpers: SVG filter defs, seeded registration offsets, canvas halftone screens.
+// Print helpers: ink colors, seeded registration offsets, canvas halftone screens (share card and OG image).
 import { h } from './dom';
 
 export type Ink = 'lime' | 'pink' | 'black' | 'cream';
@@ -24,24 +24,6 @@ export function registration(seed: number): string {
   const r = rng(seed * 7919);
   const off = () => (1 + r() * 2) * (r() < 0.5 ? -1 : 1);
   return INK_NAMES.map((ink) => `--rx-${ink}:${off().toFixed(1)}px;--ry-${ink}:${off().toFixed(1)}px;`).join('');
-}
-
-/** SVG filters for edge roughness. Injected once. */
-export function injectDefs() {
-  if (document.getElementById('print-defs')) return;
-  const wrap = document.createElement('div');
-  wrap.innerHTML = `
-  <svg id="print-defs" width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="3" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <filter id="rough-lg" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="8" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </svg>`;
-  document.body.prepend(wrap.firstElementChild!);
 }
 
 export interface HalftoneOpts {
@@ -95,5 +77,3 @@ export function halftone(o: HalftoneOpts): HTMLCanvasElement {
   return out;
 }
 
-/** Uniform paper grain, added once per stage. */
-export const paperLayers = () => [h('div', { cls: 'paper-texture', 'aria-hidden': 'true' })];

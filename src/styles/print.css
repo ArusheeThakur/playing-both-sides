@@ -1,11 +1,4 @@
-/* Riso rendering for artwork bands only. Text never sits on texture. */
-
-/* Uniform paper grain over the whole stage, well under 2% visible. */
-.paper-texture {
-  position: absolute; inset: 0; z-index: 50; pointer-events: none; opacity: .035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 240px 240px;
-}
+/* Riso rendering for artwork bands only. Text never sits on texture; the safe zone has no grain at all. */
 
 /* Artwork bands: an isolated group, so overprints multiply with each other (lime x pink = red-orange)
    but composite normally onto any background, black included. */
@@ -17,8 +10,6 @@
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
   -webkit-mask-size: 300px; mask-size: 300px;
 }
-.rough { filter: url(#rough); }
-.rough-lg { filter: url(#rough-lg); }
 
 /* Ink colors with per-slide misregistration (1 to 3 px). */
 .c-lime  { color: var(--lime);  --ink: var(--lime);  translate: var(--rx-lime, 0px) var(--ry-lime, 0px); }
@@ -26,4 +17,13 @@
 .c-black { color: var(--black); --ink: var(--black); translate: var(--rx-black, 0px) var(--ry-black, 0px); }
 .c-cream { color: var(--cream); --ink: var(--cream); translate: var(--rx-cream, 0px) var(--ry-cream, 0px); }
 .fill { background: var(--ink); }
-.ink-art { background: var(--ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+
+/* Pigment fields: each shape is its own layer. Ink grain = patchy density x fine paper tooth, on the ink only. */
+.pg > svg, .mark > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.is-active .band .pg > svg, .is-active .band .mark > svg { will-change: transform; }
+.ink--grain {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.9 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.9 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 300px, 160px; mask-size: 300px, 160px;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}

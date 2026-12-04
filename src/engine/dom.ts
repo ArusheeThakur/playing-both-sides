@@ -39,7 +39,7 @@ const nf = new Intl.NumberFormat('en-US');
 export const fmt = (n: number | null, digits = 0): string =>
   n === null ? '—' : digits ? n.toFixed(digits) : nf.format(Math.round(n));
 
-/** A number. Approximate values keep their data flag but display plainly (the disclosure covers them). Null renders as an em dash. */
+/** A number. Approximate values keep their data flag but display plainly (the share copy no longer shows a disclosure). Null renders as an em dash. */
 export function num(n: number | null, approx: boolean, opts: { digits?: number; suffix?: string; anim?: string; cls?: string } = {}): HTMLElement {
   const el = h('span', { cls: `num ${opts.cls ?? ''}`.trim(), anim: opts.anim });
   void approx;

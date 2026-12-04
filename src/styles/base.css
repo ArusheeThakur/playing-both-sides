@@ -1,6 +1,14 @@
-html, body { margin: 0; height: 100%; background: var(--black); overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--black); overflow: hidden; overscroll-behavior: none; }
+/* Edge-to-edge color behind the notch and home indicator follows the current slide. */
+html[data-bg='lime'], html[data-bg='lime'] body { background: var(--lime); }
+html[data-bg='pink'], html[data-bg='pink'] body { background: var(--pink); }
+html[data-bg='cream'], html[data-bg='cream'] body { background: var(--cream); }
+html[data-bg='black'], html[data-bg='black'] body { background: var(--black); }
 body { -webkit-font-smoothing: antialiased; }
-#app { position: fixed; inset: 0; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#app { position: fixed; overflow: hidden;
+  /* viewport-fit=cover: keep the stage inside the safe-area insets so nothing is clipped. Overridable for tests. */
+  --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px);
+  top: var(--sa-t); right: var(--sa-r); bottom: var(--sa-b); left: var(--sa-l); touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 /* Stage: 390 layout px wide, 9:16 or taller (full bleed on tall phones). */
 .stage { position: absolute; left: 0; top: 0; width: 390px; height: var(--stage-h, 693px); transform-origin: 0 0; overflow: hidden; isolation: isolate; background: var(--black); }

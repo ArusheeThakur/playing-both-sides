@@ -5,7 +5,9 @@ export const BASE_H = 693;
 const MAX_H = 900;
 
 export function fitStage(stage: HTMLElement): { H: number; scale: number } {
-  const vw = window.innerWidth, vh = window.innerHeight;
+  // Fit inside the app box, which already excludes the device safe-area insets.
+  const box = stage.parentElement ?? document.documentElement;
+  const vw = box.clientWidth || window.innerWidth, vh = box.clientHeight || window.innerHeight;
   let H = BASE_H, s = vh / BASE_H;
   if (vw / vh < STAGE_W / BASE_H) {
     s = vw / STAGE_W;

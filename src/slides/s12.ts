@@ -2,9 +2,11 @@
 import type { SlideDef } from '../engine/reel';
 import { h, num } from '../engine/dom';
 import { verdict } from '../data/score';
-import { disc, ht, star } from '../engine/art';
 import { drawShareCard, verdictLine } from '../engine/sharecard';
-import { duo, headline, poster, sideLabel, stamped } from './common';
+import { duo, headline, poster, sideLabel, stamped, bands } from './common';
+
+/** One share card per page load (the data never changes), shared across rebuilds. */
+let card: Promise<string> | null = null;
 
 export const s12: SlideDef = {
   id: '12', title: 'And the Winner Is...', duration: 6, bg: 'black', hideScoreboard: true,
@@ -15,29 +17,35 @@ export const s12: SlideDef = {
     const side = (id: 'chatgpt' | 'claude') => stamped(win, id, h('div', { cls: `stat stat--${id}${win !== 'complicated' && win !== id ? ' is-loser' : ''}`, anim: `final-${id}` },
       num(s[id], false, { cls: `stat-num side-${id} is-display`, anim: `final-score-${id}` }),
       sideLabel(id, d.platforms[id].label)));
-    let blobUrl = '';
-    drawShareCard(d, s).then((c) => c.toBlob((b) => { if (b) blobUrl = URL.createObjectURL(b); }, 'image/png'));
+    // The share card is drawn lazily: in idle time after the viewer first interacts (never in record mode), or on
+    // first Save, so drawing and PNG encoding never compete with slide 01's load.
+    const ensureCard = () => (card ??= drawShareCard(d, s).then((c) =>
+      new Promise<string>((res) => c.toBlob((b) => res(b ? URL.createObjectURL(b) : ''), 'image/png'))));
+    if (!ctx.record) {
+      const warm = () => setTimeout(() => (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 0)))(() => void ensureCard()), 1500);
+      document.addEventListener('pointerdown', warm, { once: true });
+      document.addEventListener('keydown', warm, { once: true });
+    }
     const button = (label: string, cls: string, fn: () => void, anim: string) => {
       const b = h('button', { cls: `btn ${cls} ui-only m-last`, type: 'button', anim, 'data-interactive': '' }, label);
       b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
       return b;
     };
     const save = () => {
-      if (!blobUrl) return;
-      const a = document.createElement('a'); a.href = blobUrl; a.download = `playing-both-sides-${d.year ?? 'wrapped'}.png`; a.click();
+      void ensureCard().then((url) => {
+        if (!url) return;
+        const a = document.createElement('a'); a.href = url; a.download = `playing-both-sides-${d.year ?? 'wrapped'}.png`; a.click();
+      });
     };
-    const rays = ht(390, 200, 'lime', { left: 0, top: 0 }, (x, w, hh) => {
-      for (let i = 0; i < 18; i++) { const a0 = (i / 18) * Math.PI * 2, a1 = a0 + Math.PI / 18; x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.moveTo(w / 2, hh + 40); x.arc(w / 2, hh + 40, 400, a0, a1); x.closePath(); x.fill(); }
-    }, { cell: 6, anim: 'rays' });
+    const art = bands(ctx, { seed: 12, kinds: ['disc', 'dots', 'blob', 'stripes'] }, win);
     return poster(ctx, {
       css: '',
-      top: [rays, star(26, 'pink', { left: 30, top: -50 }, 0), disc(40, 'pink', { right: 40, top: 30 }), star(18, 'cream', { right: 100, top: 10 }, 20)],
-      bottom: [star(46, 'pink', { left: 14, top: 10 }, 12), star(30, 'lime', { right: 18, top: 16 }, -14), disc(22, 'lime', { left: 74, top: 18 })],
+      top: art.top,
+      bottom: art.bottom,
       content: [
         headline(['And the winner is...']),
         duo(side('chatgpt'), side('claude'), 'row', 150),
         h('p', { cls: 'verdict m-late', anim: 'verdict' }, verdictLine(d, s)),
-        h('p', { cls: 'caption m-late', anim: 'caption' }, 'More of you, not better.'),
       ],
       footer: h('div', { cls: 'actions', anim: 'actions' },
         button('Save card', '', save, 'btn-save'),

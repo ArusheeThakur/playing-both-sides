@@ -1,21 +1,23 @@
-// 11 The Annual Performance Review. Lime. Archetype art in the bottom band.
+// 11 The Annual Performance Review. Lime. Archetype marks (generated) in the bottom band.
 import type { SlideDef } from '../engine/reel';
 import { h } from '../engine/dom';
 import { archetype } from '../data/archetypes';
-import { htDisc, star } from '../engine/art';
-import { headline, poster, sideLabel, type Side } from './common';
+import { headline, poster, sideLabel, type Side, bands } from './common';
+import type { SlideCtx } from '../engine/reel';
+import { bandHeight } from '../engine/pigment';
+import { markSvg } from '../engine/marks';
+import { inkHex } from '../engine/print';
 
-const BASE = import.meta.env.BASE_URL;
-export const artUrl = (id: string | null) => `${BASE}art/archetypes/${id ?? '_placeholder'}.svg`;
-
-/** Illustration as an ink mask, falling back to the placeholder if the file is missing. */
-export function inkArt(id: string | null, ink: string, style: string, anim: string): HTMLElement {
-  const el = h('i', { cls: `ink-art ink c-${ink}`, anim, style });
-  el.style.setProperty('--art', `url("${artUrl(null)}")`);
-  const img = new Image();
-  img.onload = () => el.style.setProperty('--art', `url("${img.src}")`);
-  img.src = artUrl(id);
-  return el;
+/** An archetype mark for the bottom band, under its side: the AI's ink, key outline in black (cream on black). */
+function markEl(ctx: SlideCtx, id: Side, archetypeId: string | null, left: boolean): HTMLElement {
+  const bh = bandHeight(ctx.H, 'bottom'), size = Math.round(Math.min(124, bh * 0.82));
+  const ink = id === 'chatgpt' ? 'lime' : 'pink';
+  const key = inkHex(ctx.bg === 'black' ? 'cream' : 'black');
+  return h('div', {
+    cls: `mark mark--${id}`, anim: `mark-${id}`,
+    style: `${left ? 'left' : 'right'}:54px;top:${Math.round((bh - size) / 2 + 4)}px;width:${size}px;height:${size}px`,
+    html: markSvg(archetypeId, inkHex(ink), key, size, ink === ctx.bg),
+  });
 }
 
 export const s11: SlideDef = {
@@ -24,14 +26,10 @@ export const s11: SlideDef = {
     const { chatgpt: g, claude: c } = ctx.data.platforms;
     const verdict = (id: Side, p: typeof g) => h('div', { cls: 'role', anim: `archetype-${id}` },
       sideLabel(id, `${p.label} says you’re`), h('p', { cls: 'role-title' }, archetype(p.archetype)?.title ?? 'Unclassified'));
+    const art = bands(ctx, { seed: 11, kinds: ['disc', 'ring', 'dots'], bottom: 3, size: 0.75 });
     return poster(ctx, {
-      top: [star(30, 'pink', { left: 40, top: 10 }, 10), star(20, 'black', { left: 90, top: 40 }, -12), star(26, 'pink', { right: 50, top: 24 }, 30), star(14, 'black', { right: 110, top: 8 })],
-      bottom: [
-        htDisc(130, 'pink', { left: 36, top: 10 }, { cell: 6, anim: 'accent-chatgpt' }),
-        inkArt(g.archetype, 'black', 'left:46px;top:14px;width:120px;height:120px', 'art-chatgpt'),
-        htDisc(130, 'black', { right: 36, top: 10 }, { cell: 6, inner: .5, outer: .2, anim: 'accent-claude' }),
-        inkArt(c.archetype, 'pink', 'right:46px;top:14px;width:120px;height:120px', 'art-claude'),
-      ],
+      top: art.top,
+      bottom: [...art.bottom, markEl(ctx, 'chatgpt', g.archetype, true), markEl(ctx, 'claude', c.archetype, false)],
       content: [
         headline(['The annual', 'performance review']),
         verdict('chatgpt', g),

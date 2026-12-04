@@ -5,7 +5,6 @@ import './styles/scoreboard.css';
 import './slides/slides.css';
 import { DATA } from './data';
 import { h } from './engine/dom';
-import { injectDefs, paperLayers } from './engine/print';
 import { Reel } from './engine/reel';
 import { fitStage } from './engine/stage';
 import { SLIDES } from './slides';
@@ -15,10 +14,9 @@ const record = params.get('record') === '1';
 // Dev helper for screenshots: ?slide=N opens a slide.
 const start = Math.max(0, Number(params.get('slide') ?? 1) - 1) || 0;
 
-injectDefs();
 const app = document.querySelector<HTMLElement>('#app')!;
 app.classList.toggle('is-record', record);
-const stage = h('div', { cls: 'stage', anim: 'stage' }, ...paperLayers());
+const stage = h('div', { cls: 'stage', anim: 'stage' });
 app.append(stage);
 let { H } = fitStage(stage);
 let reel: Reel | null = null;

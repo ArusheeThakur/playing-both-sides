@@ -4,10 +4,10 @@ import { addRound, rounds, type Round, type Score } from '../data/score';
 import { registration } from './print';
 import { h } from './dom';
 import { Scoreboard } from './scoreboard';
-import { buildEntrance, D } from './motion';
+import { buildEntrance, D, killDrift, setDrift } from './motion';
 
 export interface SlideCtx {
-  data: Wrapped; H: number; num: number; total: number; record: boolean;
+  data: Wrapped; H: number; num: number; total: number; record: boolean; id: string; bg: Bg;
   scoreBefore: Score; scoreAfter: Score; round?: Round; finalScore: Score; rounds: Round[];
 }
 export type Bg = 'lime' | 'pink' | 'black' | 'cream';
@@ -65,10 +65,10 @@ export class Reel {
     const final = this.scores[this.scores.length - 1] ?? { chatgpt: 0, claude: 0 };
     const rs = rounds(o.data);
     this.finishAll();
-    this.els.forEach((e) => e.remove());
+    this.els.forEach((e) => { killDrift(e); e.remove(); });
     this.els = o.slides.map((def, i) => {
       const ctx: SlideCtx = {
-        data: o.data, H: o.H, num: i + 1, total: o.slides.length, record: o.record,
+        data: o.data, H: o.H, num: i + 1, total: o.slides.length, record: o.record, id: def.id, bg: def.bg,
         scoreBefore: i ? this.scores[i - 1] : { chatgpt: 0, claude: 0 }, scoreAfter: this.scores[i],
         round: this.roundFor[i], finalScore: final, rounds: rs,
       };
@@ -146,7 +146,10 @@ export class Reel {
     }
     this.o.app.dataset.slide = def.id;
     this.o.stage.dataset.bg = def.bg;
+    document.documentElement.dataset.bg = def.bg;
     this.segs.forEach((seg, k) => seg.classList.toggle('is-filled', k <= this.index));
+    // Idle band drift runs only on the active slide.
+    this.els.forEach((e, k) => setDrift(e, k === this.index));
     this.o.stage.dispatchEvent(new CustomEvent('slide:enter', { detail: { index: this.index, id: def.id, first } }));
   }
   /** Finish a swipe that is still settling, so a fast next gesture builds on it instead of cancelling it. */

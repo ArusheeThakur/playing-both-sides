@@ -1,21 +1,17 @@
 // 09 The AI Rebound. Pink.
 import type { SlideDef } from '../engine/reel';
 import { h, num } from '../engine/dom';
-import { disc, htDisc } from '../engine/art';
-import { caption, headline, poster } from './common';
+import { caption, headline, poster, bands } from './common';
 
 export const s09: SlideDef = {
   id: '09', title: 'The AI Rebound', duration: 5, bg: 'pink',
   build(ctx) {
     const { shared: s, platforms: { chatgpt: g, claude: c } } = ctx.data;
     const approx = g.approximate || c.approximate;
+    const art = bands(ctx, { seed: 9, kinds: ['disc', 'dots'] });
     return poster(ctx, {
-      top: [disc(70, 'lime', { left: 30, top: 6 }, 'venn-a'), disc(70, 'black', { left: 72, top: 6 }, 'venn-b'),
-        disc(46, 'cream', { right: 40, top: 20 }), htDisc(60, 'lime', { right: 70, top: 4 }, { cell: 5 })],
-      bottom: [
-        disc(250, 'lime', { left: -10, top: 26 }, 'venn-lime'),
-        htDisc(250, 'black', { left: 130, top: 26 }, { cell: 8, inner: .9, outer: .5, anim: 'venn-black' }),
-      ],
+      top: art.top,
+      bottom: art.bottom,
       content: [
         headline(['The AI rebound']),
         h('div', { cls: 'stat', anim: 'second-opinions' }, num(s.second_opinions, approx, { anim: 'num-second', cls: 'hero-num' }), h('p', { cls: 'label' }, 'Second opinions')),
