@@ -13,7 +13,15 @@ const stripPrivateFields = (): Plugin => ({
 });
 
 // GitHub Pages serves from /playing-both-sides/. Set VITE_BASE=/ for Vercel or any root deploy.
+const base = process.env.VITE_BASE ?? '/playing-both-sides/';
+// Share previews need absolute URLs: origin + base. Set VITE_SITE_ORIGIN for another host.
+const siteUrl = `${(process.env.VITE_SITE_ORIGIN ?? 'https://arusheethakur.github.io').replace(/\/$/, '')}${base}`;
+const absoluteSiteUrl = (): Plugin => ({
+  name: 'absolute-site-url',
+  transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', siteUrl),
+});
+
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/playing-both-sides/',
-  plugins: [stripPrivateFields()],
+  base,
+  plugins: [stripPrivateFields(), absoluteSiteUrl()],
 });
