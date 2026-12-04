@@ -1,7 +1,12 @@
 .scoreboard { position: absolute; z-index: 40; top: 18px; left: var(--margin); right: var(--margin); height: 42px;
   display: grid; grid-template-columns: 1fr 1fr; align-items: end; }
-.sb-side { display: grid; gap: 2px; }
-.sb-side--claude { justify-items: end; text-align: right; }
+.sb-side { display: grid; gap: 2px;
+  /* Solid knockout in the slide color: invisible on the plain background, keeps the score readable when art runs behind. */
+  background: var(--plate); padding: 6px 10px 7px; margin: -6px -10px -7px; border-radius: 18px; transition: background-color .15s; }
+/* Mid-swipe the plates would show the old slide's color over the new one: let them go clear until the slide settles. */
+.is-dragging .sb-side { background-color: transparent; }
+.sb-side--chatgpt { justify-self: start; }
+.sb-side--claude { justify-self: end; justify-items: end; text-align: right; }
 .sb-name { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
 .sb-row { display: flex; align-items: baseline; gap: 6px; }
 .sb-side--claude .sb-row { flex-direction: row-reverse; }

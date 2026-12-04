@@ -2,7 +2,7 @@
 
 /* Artwork bands: an isolated group, so overprints multiply with each other (lime x pink = red-orange)
    but composite normally onto any background, black included. */
-.art { isolation: isolate; overflow: hidden; pointer-events: none; }
+.art { isolation: isolate; pointer-events: none; } /* no clipping here: shapes end on their own outlines */
 .art > * { position: absolute; }
 .ink { mix-blend-mode: multiply; }
 .ink--patchy {
@@ -12,15 +12,21 @@
 }
 
 /* Ink colors with per-slide misregistration (1 to 3 px). */
-.c-lime  { color: var(--lime);  --ink: var(--lime);  translate: var(--rx-lime, 0px) var(--ry-lime, 0px); }
-.c-pink  { color: var(--pink);  --ink: var(--pink);  translate: var(--rx-pink, 0px) var(--ry-pink, 0px); }
-.c-black { color: var(--black); --ink: var(--black); translate: var(--rx-black, 0px) var(--ry-black, 0px); }
-.c-cream { color: var(--cream); --ink: var(--cream); translate: var(--rx-cream, 0px) var(--ry-cream, 0px); }
+.c-lime  { color: var(--lime);  --ink: var(--lime);  --rx: var(--rx-lime, 0px);  --ry: var(--ry-lime, 0px); }
+.c-pink  { color: var(--pink);  --ink: var(--pink);  --rx: var(--rx-pink, 0px);  --ry: var(--ry-pink, 0px); }
+.c-black { color: var(--black); --ink: var(--black); --rx: var(--rx-black, 0px); --ry: var(--ry-black, 0px); }
+.c-cream { color: var(--cream); --ink: var(--cream); --rx: var(--rx-cream, 0px); --ry: var(--ry-cream, 0px); }
+.c-lime, .c-pink, .c-black, .c-cream { translate: var(--rx) var(--ry); }
+/* Band shapes carry their misregistration as margins, so GSAP's transforms (entrance, winner scale) never touch it. */
+.band > .pg { translate: none; margin: var(--ry, 0px) 0 0 var(--rx, 0px); }
 .fill { background: var(--ink); }
 
 /* Pigment fields: each shape is its own layer. Ink grain = patchy density x fine paper tooth, on the ink only. */
 .pg > svg, .mark > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .is-active .band .pg > svg, .is-active .band .mark > svg { will-change: transform; }
+/* Winner growth is anchored at the inner edge, so shapes grow toward the screen edge, never into the safe zone. */
+.band--top > .pg { transform-origin: 50% 100%; }
+.band--bottom > .pg { transform-origin: 50% 0%; }
 .ink--grain {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.9 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.5 0 0 0 1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.9 0 0 0 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");

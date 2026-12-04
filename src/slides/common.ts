@@ -66,5 +66,5 @@ export const duo = (a: HTMLElement, b: HTMLElement, layout: 'row' | 'stack', siz
 /** Both bands' pigment fields for a slide. The round winner (or an explicit one) is weighted up in the art. */
 export function bands(ctx: SlideCtx, recipe: Recipe, winner: Side | 'tie' | 'complicated' | null = ctx.round?.winner ?? null) {
   const o = { ...recipe, bg: ctx.bg, H: ctx.H, winner, id: `s${ctx.id}` };
-  return { top: pigmentField({ ...o, band: 'top' }), bottom: pigmentField({ ...o, band: 'bottom' }) };
+  return { top: pigmentField({ ...o, band: 'top', bleed: ctx.bleed.t }), bottom: pigmentField({ ...o, band: 'bottom', bleed: ctx.bleed.b }) };
 }

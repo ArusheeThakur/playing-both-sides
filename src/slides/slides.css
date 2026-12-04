@@ -22,8 +22,8 @@
 .s01 .t-both { font-family: var(--font-grotesk); font-size: 104px; text-transform: uppercase; color: var(--pink); line-height: .95; }
 .s01 .t-sides { font-family: var(--font-serif); font-style: italic; font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 84px; letter-spacing: -0.03em; color: var(--cream); }
 .s01 .footer { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: var(--cream); }
-.s01 .band--bottom { bottom: 0; }
-.s01 .swipe-hint { position: absolute; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 7px 12px; background: var(--black); color: var(--cream); border-radius: 2px; white-space: nowrap; }
+/* In the clear middle area, at the foot of the safe zone, on a solid pill. */
+.s01 .swipe-hint { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; margin: 0; padding: 8px 14px; background: var(--black); color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--cream); border-radius: 999px; white-space: nowrap; }
 .has-interacted .swipe-hint { display: none; }
 
 .s08 .hero-num, .s09 .hero-num { font-size: 150px; }
@@ -33,7 +33,6 @@
   padding: 13px 18px; border-radius: 3px; background: var(--cream); color: var(--black); }
 .s12 .btn--ghost { background: var(--black); color: var(--cream); box-shadow: inset 0 0 0 2px var(--cream); }
 .s12 .btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
-.s12 .band--bottom { bottom: 0; }
 .s12 .verdict { margin: 0; font-family: var(--font-serif); font-weight: 900; font-variation-settings: 'opsz' 144; font-size: 36px; line-height: 1.02; color: var(--cream); text-wrap: balance; }
 
 /* Point stamp: a small inked box on the winner's side. Rest state: rotated 3deg, overprint layer offset 3px. */
@@ -64,5 +63,5 @@
 
 /* 01: gentle idle pulse on the swipe hint until the first interaction. */
 .swipe-hint .pulse { display: inline-block; animation: hint-pulse 2.2s var(--ease) infinite; }
-@keyframes hint-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes hint-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .swipe-hint .pulse { animation: none; } }

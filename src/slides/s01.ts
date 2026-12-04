@@ -18,10 +18,10 @@ export const s01: SlideDef = {
           h('span', { cls: 't-both', anim: 'title-both' }, w2),
           h('span', { cls: 't-sides', anim: 'title-sides' }, rest.join(' '))),
         caption('Two AIs. One questionable human.'),
+        // Swipe hint on a solid pill at the foot of the clear safe zone (absolutely placed, so the title stays centred);
+        // hidden after the first interaction and in record mode.
+        h('p', { cls: 'swipe-hint label ui-only m-last', anim: 'swipe-hint' }, h('span', { cls: 'pulse' }, h('span', { 'aria-hidden': 'true' }, '← '), 'Swipe left')),
       ],
-      footer: h('div', { cls: 'foot' },
-        // Small swipe hint in the bottom band; hidden after the first interaction and in record mode.
-        h('p', { cls: 'swipe-hint label ui-only m-last', anim: 'swipe-hint' }, h('span', { cls: 'pulse' }, h('span', { 'aria-hidden': 'true' }, '← '), 'Swipe left'))),
     });
   },
 };

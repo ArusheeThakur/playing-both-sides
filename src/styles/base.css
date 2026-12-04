@@ -5,16 +5,24 @@ html[data-bg='pink'], html[data-bg='pink'] body { background: var(--pink); }
 html[data-bg='cream'], html[data-bg='cream'] body { background: var(--cream); }
 html[data-bg='black'], html[data-bg='black'] body { background: var(--black); }
 body { -webkit-font-smoothing: antialiased; }
-#app { position: fixed; overflow: hidden;
-  /* viewport-fit=cover: keep the stage inside the safe-area insets so nothing is clipped. Overridable for tests. */
+#app { position: fixed; inset: 0; overflow: hidden; box-sizing: border-box;
+  /* viewport-fit=cover: the stage (text and UI) fits inside the safe-area insets, padded by them. Slide color and band
+     art continue into the inset strips (see --bleed-t/-b), so artwork runs to the physical screen edge. Overridable for tests. */
   --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px);
-  top: var(--sa-t); right: var(--sa-r); bottom: var(--sa-b); left: var(--sa-l); touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  padding: var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l); touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 /* Stage: 390 layout px wide, 9:16 or taller (full bleed on tall phones). */
-.stage { position: absolute; left: 0; top: 0; width: 390px; height: var(--stage-h, 693px); transform-origin: 0 0; overflow: hidden; isolation: isolate; background: var(--black); }
+.stage { position: absolute; left: 0; top: 0; width: 390px; height: var(--stage-h, 693px); transform-origin: 0 0; isolation: isolate;
+  /* Clip sideways (neighbor slides during a swipe), but let slide color and art run past the top and bottom into the
+     inset strips; #app clips at the screen edge. */
+  overflow-x: clip; overflow-y: visible; }
+.stage[data-bg='lime'] { --plate: var(--lime); } .stage[data-bg='pink'] { --plate: var(--pink); }
+.stage[data-bg='black'] { --plate: var(--black); } .stage[data-bg='cream'] { --plate: var(--cream); }
 
 /* Slides and backgrounds */
-.slide { position: absolute; inset: 0; overflow: hidden; display: none; }
+.slide { position: absolute; inset: 0; overflow-x: clip; overflow-y: visible; display: none; isolation: isolate; }
+/* The slide color continues into the bleed above and below the stage. */
+.slide::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: calc(-1 * var(--bleed-t, 0px)); bottom: calc(-1 * var(--bleed-b, 0px)); background: var(--bg); }
 .slide.is-active, .slide.is-peek { display: block; }
 .slide.is-peek { z-index: 1; }
 .slide[data-bg='lime']  { --bg: var(--lime);  background: var(--lime);  color: var(--black); }
@@ -22,10 +30,10 @@ body { -webkit-font-smoothing: antialiased; }
 .slide[data-bg='black'] { --bg: var(--black); background: var(--black); color: var(--cream); }
 .slide[data-bg='cream'] { --bg: var(--cream); background: var(--cream); color: var(--black); }
 
-/* Zones: top band (art below the scoreboard), safe zone, bottom band. */
+/* Zones: top band (art bleeding off the top, scoreboard over it), safe zone, bottom band (art bleeding off the bottom). */
 .band { position: absolute; left: 0; right: 0; }
-.band--top { top: 64px; height: calc(20% - 64px); }
-.band--bottom { top: 80%; bottom: 0; }
+.band--top { top: 0; height: 20%; }
+.band--bottom { top: 80%; height: 20%; }
 .safe {
   position: absolute; top: 20%; height: 60%; left: var(--margin); right: var(--margin);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px;
@@ -54,7 +62,7 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* Step indicator: segments filled up to the current slide. No timer fill. */
 .progress { position: absolute; z-index: 60; top: 8px; left: 12px; right: 12px; display: flex; gap: 3px; pointer-events: none; }
-.progress i { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 28%, transparent); }
+.progress i { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 28%, var(--plate)); }
 .progress i.is-filled { background: currentColor; }
 .stage[data-bg='black'] .progress, .stage[data-bg='black'] .scoreboard { color: var(--cream); }
 .stage:not([data-bg='black']) .progress, .stage:not([data-bg='black']) .scoreboard { color: var(--black); }
